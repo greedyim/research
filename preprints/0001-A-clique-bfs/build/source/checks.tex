@@ -1,0 +1,41 @@
+\section{Reproducibility}\label{sec:checks}
+
+
+\paragraph{Computational checks.} We tested all 12,346 isomorphism classes on eight
+vertices, using each vertex first and one seeded order per choice. For each
+\(1\le k\le6\) we compared both outputs to an independent pair-based computation. All
+592,608 comparisons agreed. These checks do not exhaust all tie orders.
+\paragraph{Reference implementation.} Directory \texttt{verification/0001} contains
+the Python implementation, the graph generator, and the recorded runs. Use Python
+3.12 with assertions enabled. The implementation takes a line containing \(n,m,k\),
+then one pair of zero-based vertex indices per edge. The following commands reproduce
+the example and run the checks from that directory.
+\begin{verbatim}
+python clique_bfs.py --pieces < example.txt
+python clique_bfs.py --test
+python exhaustive7.py
+python sweep.py 4
+python monitor.py
+\end{verbatim}
+\paragraph{Independent comparison.} For every clique under consideration, the oracle
+deletes it and determines the pairs it separates. For a given pair it restores each
+deleted vertex individually and checks whether the pair reconnects each time. This
+tests minimality directly. The maximal cliques of the graph of pairs inseparable at
+the current bound give the reference atoms. For disconnected inputs only pairs in the
+same original component qualify.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\hline
+Additional test set & Cases\\ \hline
+All labeled graphs of orders 1 through 6 & 33,867\\
+Seven vertices, 1,044 classes, seven starts and five bounds & 36,540\\
+Random and structured instances of orders 7 through 14 & 1,000\\
+Variable bounds on 450 instances & 2,539\\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Provenance.} This work was developed in dialogue with ChatGPT, which
+assisted with algorithm design, proof writing, literature searches, implementation
+and testing. The proofs have not undergone independent peer review or machine
+formalization.

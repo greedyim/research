@@ -1,0 +1,44 @@
+\section{Removing spurious boundaries}\label{sec:reduction}
+
+For a child \(C\) of \(R\), the bag \(B_C\) contains a vertex of \(D_C\) absent from \(B_R\).
+Conversely \(B_R\subseteq B_C\) exactly when \(B_R=\bd C\). At each parent satisfying
+this condition for one or more children, select exactly one such edge as illustrated in \cref{fig:reduce}. Contract all
+selected edges, retaining the deepest bag on each selected chain.
+\input{reduce-figure}
+
+Selected edges form disjoint chains because every node has at most one parent and
+selects at most one child. Every retained bag contains each bag it replaces. The
+intersection on any unselected edge stays unchanged by connected occurrences across
+that edge. On the child side the bag strictly exceeds the intersection. On the parent
+side it either did so already or grew strictly through a selected child. Thus
+adjacent bags are incomparable, and so are any two distinct bags by connected
+occurrences.
+
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label[lemma]{lem:reduction}
+The remaining bags are precisely the \(k\)-atoms. The distinct intersections on the
+remaining edges are precisely the targets.
+\end{lemma}
+
+
+\begin{proof}
+Each bag consists of pairwise inseparable vertices by \cref{sec:tree}. For any
+pairwise inseparable set, the occurrence subtrees of any two vertices must intersect.
+Otherwise an intervening edge would separate them by a clique of size at most \(k\). By
+the Helly property for subtrees of a tree, one bag contains the set. Incomparability
+now proves the first assertion.
+
+Let \(S\) be a remaining intersection and take a vertex from each endpoint bag outside
+\(S\). The two vertices lie in different components of \(G-S\). For either vertex \(x\),
+its component \(X\) satisfies \(\bd X\subseteq S\). If \(s\in S\sm\bd X\), then the clique
+\(\bd X\) separates \(x,s\) in the same bag, a contradiction. Thus both components are
+full.
+
+Conversely, let \(X,Y\) be two full components of a target \(S\). The bags meeting \(X\)
+form a subtree, disjoint from the analogous subtree for \(Y\) by pair separation. Every
+\(s\in S\) touches both components and hence occurs along the connecting path. The
+first edge leaving the subtree for \(X\) has intersection containing \(S\). Any extra
+vertex lies outside \(X\) and shares a bag with a vertex of \(X\), contradicting
+separation by \(S\). The intersection is exactly \(S\).
+\end{proof}

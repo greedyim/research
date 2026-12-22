@@ -1,0 +1,19 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  bag/.style={draw=black!65,rounded corners=2pt,align=center,
+    minimum height=0.72cm,text width=2.15cm,font=\small,inner sep=2pt,fill=blue!5}]
+\node[bag,fill=orange!10] (p) at (0,1.85) {\(\{a,b\}\)};
+\node[bag] (x) at (-1.75,0) {\(\{a,b,x\}\)};
+\node[bag] (y) at (1.75,0) {\(\{a,b,y\}\)};
+\draw[thick] (p)--(x);
+\draw (p)--(y);
+\draw[-{Stealth[length=2mm]}] (3.45,0.92)--(4.95,0.92);
+\node[bag] (xx) at (6.8,1.85) {\(\{a,b,x\}\)};
+\node[bag] (yy) at (6.8,0) {\(\{a,b,y\}\)};
+\draw (xx)--node[right,font=\small]{\(\{a,b\}\)} (yy);
+\end{tikzpicture}
+\caption{Both children contain the parent. Contracting only the left edge
+preserves the separator \(\{a,b\}\) on the other edge.}
+\label{fig:reduce}
+\end{figure}

@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{linkblue}{RGB}{28,65,105}
+\usepackage[colorlinks=true,allcolors=linkblue]{hyperref}
+\hypersetup{pdftitle={Clique Minimal Separators of Bounded Size via Breadth-First Search},
+            pdfauthor={}}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+\pdftrailerid{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bd}{\partial}
+\newcommand{\lam}{\lambda}
+\newcommand{\sm}{\setminus}
+\title{Clique Minimal Separators of Bounded Size via Breadth-First Search}
+\author{}
+\date{December 22, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given an \(n\)-vertex, \(m\)-edge graph and a positive integer \(k\), we enumerate all
+nonempty clique minimal separators of size at most \(k\) and compute the resulting
+maximal \(k\)-atoms in deterministic \(O(km+k^2n)\) time. This answers a question of
+Ducoffe. To our knowledge, this is the first algorithm for this decomposition on
+general graphs with running time polynomial in \(k\) and linear in the input size. A
+single choice of root per recursive region works simultaneously for every target
+separator. The search recovers all but at most one full component of each target. A
+tree reduction then removes spurious candidates.
+\end{abstract}
+
+\section{Introduction}\label{sec:introduction}
+
+Let \(G=(V,E)\) be a finite simple undirected graph with \(n\) vertices and \(m\) edges.
+For a vertex set \(X\) write \(\bd X=N_G(X)\sm X\). A set \(S\) is a \emph{minimal
+separator} if it is inclusion-minimal among the sets separating some fixed pair
+\(x,y\notin S\). It is a \emph{clique minimal separator} if \(G[S]\) is complete as well.
+We call such a set a \emph{target} if \(1\le |S|\le k\). Within one connected
+component, a \(k\)-atom is a maximal set of vertices no two of which can be separated
+by deleting a clique of size at most \(k\) disjoint from the pair. We process connected
+components separately throughout.
+
+
+\Needspace{8\baselineskip}
+\begin{theorem}\label{thm:main}
+For a finite simple undirected graph in adjacency-list representation, a
+deterministic word RAM algorithm outputs every target once and all \(k\)-atoms as
+vertex sets in \(O(km+k^2n)\) time and space.
+\end{theorem}
+
+
+\paragraph{Why a size bound matters.} Ducoffe \cite[p.~91]{Ducoffe2016} asked for a
+\(k^{O(1)}(n+m)\) algorithm for decomposition by clique minimal separators of size at
+most \(k\). The theorem gives such a bound uniformly in the input parameter. A
+dependence exponential in \(k\) would also yield linear time for each fixed \(k\).
+\Cref{sec:complexity,sec:consequences} explain why the distinction matters.
+
+\paragraph{Proof strategy.} A clique occupies at most two consecutive breadth-first
+search (BFS) layers. If the root lies outside a component that we want to recover, we
+can remove at least one vertex of its boundary while preserving the component. The
+difficulty is that the components and their boundaries are unknown. We show how to
+choose a common root using labels defined by neighbors outside the current region. The choice can
+lose a component, but the same separator cannot suffer a second loss.
+
+\paragraph{Terminology.} We identify a maximal \(k\)-atom with its vertex set using the
+equivalence between maximal atoms and maximal inseparable sets
+\cite[Lemma~3.2]{Elberfeld2015}. This convention determines what we output even when
+a separator belongs to several atoms. The same work gives a logspace algorithm for
+fixed \(k\) \cite[Lemma~3.4]{Elberfeld2015}.
+
+\Cref{sec:search,sec:root} describe the search and the choice of root.
+\Cref{sec:coverage} proves coverage for all targets simultaneously.
+\Cref{sec:tree,sec:reduction} turn the recorded regions into a decomposition.
+\Cref{sec:complexity} proves the time bound, and
+\cref{sec:consequences,sec:checks} discuss consequences and verification.
+
+\input{search}
+\input{root}
+\input{coverage}
+\input{tree}
+\input{reduction}
+\input{complexity}
+\input{consequences}
+\input{checks}
+
+\bibliographystyle{plain}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliography{references}
+\end{document}

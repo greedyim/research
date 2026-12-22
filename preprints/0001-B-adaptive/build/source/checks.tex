@@ -1,0 +1,35 @@
+\section{Checks and dependencies}\label{sec:checks}
+
+The proof uses the bounded algorithm, the full-component invariant, and the
+laminarity and accounting lemmas of \cite{Bounded}. The companion implementation is
+\texttt{probe.py} in \texttt{verification/0001}. It includes the distinction between
+the maximum-label rule here and its size shortcut in \cite{Bounded}.
+
+\paragraph{Reproduction.} Use Python 3.12 with assertions enabled. The example input
+starts with \(n,m\) followed by the edges, with no size bound.
+\begin{verbatim}
+python probe.py < example_adaptive.txt
+python run.py
+python sweep.py 4
+python monitor.py
+\end{verbatim}
+
+\paragraph{Outputs.} On all 12,346 isomorphism classes of eight-vertex graphs, we
+varied the first vertex and used one seeded adjacency order for each choice. The
+98,768 outputs agreed with the independent oracle of \cite{Bounded}. For the 11,117
+connected representatives we also tested every \(h\) from 2 to 6 at each root. In
+444,680 calls, every returned witness had the required size and all required edges.
+Every negative response was consistent with the independently computed separator
+list.
+
+\paragraph{Why retain terminal samples?} In a separate instrumented run on one rooted
+order per connected representative, 15,084 triples consisting of a graph, a threshold
+and a target separator of at least that size were checked. For 11 of them only a
+terminal sample witnessed that particular target after compression. Another clique
+elsewhere could still justify doubling. These observations concern the per-target
+coverage claim, not the necessity of terminal samples for every possible stopping
+rule.
+
+\paragraph{Provenance.} The algorithm, reasoning, literature review and tests were
+developed with assistance from ChatGPT. The manuscript is unrefereed. The finite
+checks do not constitute a formal verification of either paper.

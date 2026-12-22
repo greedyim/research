@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.aux
+*.out
+preprints/**/*.log
+translations/**/*.log
+verification/*/classes
+verification/*/regenerated.*
+.DS_Store

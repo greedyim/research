@@ -1,0 +1,41 @@
+\section{Choosing a single root}\label{sec:root}
+
+The initial root is arbitrary. At every subsequent nonterminal call use the following
+rule. Resolve ties by the input order.
+\begin{enumerate}
+\item If some label is forbidden, take such a vertex. Otherwise fix a label \(P\) of
+maximum cardinality. If \(|P|=k\), take any vertex labeled \(P\).
+\item If some \(w\) has a label not contained in \(P\), follow a path from \(w\) to any
+vertex labeled \(P\). Choose the first vertex \(r\) on the path labeled \(P\).
+\item In the remaining case choose any vertex labeled \(P\).
+\end{enumerate}
+The path in step 2 (see \cref{fig:root}) can be found by an auxiliary BFS. Only the chosen root generates
+layers for recursion.
+\input{root-figure}
+
+\paragraph{Analysis for a fixed target \(S\).} Let \(F=S\cap R\) and \(A=S\sm R\). Suppose
+\(F\) is nonempty and consists of real vertices. Let \(X\) be a full component contained
+in \(R\) and represented by whole blocks, none forbidden. \Cref{sec:coverage} maintains
+these assumptions.
+
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label[lemma]{lem:root}
+If the chosen root belongs to \(X\) in a noninitial call, then step 3 applied and \(\bd R=A\).
+\end{lemma}
+
+
+\begin{proof}
+A forbidden vertex is outside \(X\). When there are no forbidden vertices,
+\[
+ U_z\subseteq X\ \Longrightarrow\ \lam_R(z)\subseteq A,
+ \qquad A\subseteq\lam_R(f)\quad(f\in F).
+\]
+The first inclusion follows from fullness and the second from the clique property. If
+the chosen block lies in \(X\), then \(P\subseteq A\subseteq\lam_R(f)\) for all \(f\in F\).
+Maximal cardinality forces equality throughout. In particular \(|P|=|A|<k\). In step 2,
+\(w\) lies outside \(X\). The path must pass through a vertex of \(F\) immediately before
+its first entry into \(X\). This vertex already has label \(P\), contradicting the choice
+of \(r\). Thus step 3 applies. Every label is contained in \(P\) and some label equals
+\(P\), giving \(\bd R=P=A\).
+\end{proof}

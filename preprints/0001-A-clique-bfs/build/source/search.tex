@@ -1,0 +1,44 @@
+\section{Search states and transitions}\label{sec:search}
+
+Assume henceforth that \(G\) is connected. A \emph{full component} of \(S\) is a
+component \(X\) of \(G-S\) with \(\bd X=S\). A set \(S\) is a minimal separator exactly when
+it has at least two full components \cite{Berry2010}. Indeed, if \(S\) is minimal for
+\(x,y\), restoring any one vertex of \(S\) reconnects the pair, so that vertex touches
+both components. Conversely, any pair from two distinct full components witnesses
+minimality.
+
+\paragraph{State.} A connected region \(R\) is partitioned into connected sets \(U_z\)
+indexed by the vertices of a quotient graph \(Q\). Keep all edges between different
+blocks, including parallel edges. Initially \(R=V\) and every block is a single
+\emph{real} vertex. A contracted block is \emph{virtual}, even if it has size one. No
+block is ever split below the call that creates it. The true label of \(z\) is
+\[
+ \lam_R(z)=\bd U_z\sm R .
+\]
+We store the exact label or a forbidden symbol \(\bot\). A label becomes forbidden if
+its size exceeds \(k\) or an adjacent virtual vertex is discarded when forming the
+child. A union involving \(\bot\) inherits \(\bot\). Initialize all labels to the empty
+set.
+
+\paragraph{One call with remaining depth \(b\).} Start with \(b=k\). Apply the following
+operations in order.
+\begin{enumerate}
+
+\item If all labels are exact and their union has size in \([1,k]\), record the region
+and this union, which equals \(\bd R\).
+\item Return if \(b=0\) or \(|V(Q)|=1\). Otherwise choose a root by \cref{sec:root} and
+compute its BFS layers \(L_0,L_1,\ldots\) in \(Q\).
+\item For each positive index \(i\), contract each component of \(Q[L_{>i}]\) to one
+virtual vertex and discard all layers below \(i\) in index. Recurse with \(b-1\) on each
+component of the graph that remains. Each index uses the original state of this call.
+\end{enumerate}
+
+\paragraph{Maintaining labels.} Blocks at level \(i\) acquire their neighbors in
+\(L_{i-1}\) as new external neighbors, subject to the forbidden rule. A deeper
+component inherits the union of its old labels. It has no edge to a layer of index
+less than \(i\). Distinct child components at the same level have no edges between
+them. Thus every stored nonforbidden label is exact. When sweeping from \(i\) to \(i-1\),
+merge the \emph{old} labels, since the new neighbors at \(i-1\) become internal again.
+
+Recording a region never stops the recursion. Even a nonclique boundary can lead to a
+target deeper in the search.

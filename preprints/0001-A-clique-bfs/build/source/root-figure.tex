@@ -1,0 +1,20 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  vertex/.style={circle,draw=black!65,minimum size=6.5mm,inner sep=1pt,font=\small},
+  every label/.style={font=\small}]
+\draw[black!65] (0,0)--(10,0);
+\draw[-{Stealth[length=2mm]},thick] (0.36,0.03)--(2.14,0.03);
+\draw[-{Stealth[length=2mm]},thick] (2.86,0.03)--(4.64,0.03);
+\node[vertex,fill=orange!10,label=above:\(\{c\}\)] at (0,0) {\(w\)};
+\node[vertex,fill=white,label=above:\(\{a\}\)] at (2.5,0) {};
+\node[vertex,fill=blue!10] at (5,0) {\(r\)};
+\node[vertex,fill=white,label=above:\(\{b\}\)] at (7.5,0) {};
+\node[vertex,fill=blue!10] at (10,0) {\(v\)};
+\foreach \x in {5,10}
+  \node[above,font=\small] at (\x,0.37) {\(\{a,b\}\)};
+\end{tikzpicture}
+\caption{Choosing a root on a path. For \(P=\{a,b\}\), the label at \(w\)
+contains \(c\notin P\). The first vertex labeled \(P\) on the path to \(v\) is \(r\).}
+\label{fig:root}
+\end{figure}

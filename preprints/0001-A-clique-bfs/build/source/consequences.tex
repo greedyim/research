@@ -1,0 +1,28 @@
+\section{Consequences and computational checks}\label{sec:consequences}
+
+\paragraph{Fixed parameters.} In a \((k+1)\)-lean decomposition, a bag containing \(S\)
+cannot contain \(x,y\) in different components of \(G-S\) for \(|S|\le k\). The two subsets
+\(S\cup\{x\}\) and \(S\cup\{y\}\) violate leanness at the same node. For a target \(S\),
+the subtree of bags containing \(S\) meets the subtree for each full component by the
+Helly property. After contracting contained bags, every bag along the path within the
+former subtree between two such components has a vertex outside \(S\). A change of
+component gives an edge with intersection \(S\). In an arbitrary tree decomposition, a
+clique intersection need not be minimal. Here the same-bag argument applied to
+\(\bd X\) as in \cref{lem:reduction} works because the bag contains \(\bd X\). After
+contracting contained bags there are at most \(n\) bags, since every nonroot bag
+introduces a vertex. The batch test of \cref{sec:complexity} therefore gives a
+fixed-\(k\) route to enumeration from \cite[Theorem~1.2]{Korhonen2025}. Our polynomial
+dependence on \(k\) is the improvement.
+
+\paragraph{Degeneracy.} If \(d\) is the degeneracy, replace \(k\) by \(\min(k,d+1)\) since
+every clique has size at most \(d+1\). Minimum-degree peeling takes linear time and
+gives \(m\le dn\). Full decomposition therefore takes \(O((d+1)^2n)\) time. The companion
+paper \cite{Adaptive} removes the need to supply a bound on the clique number
+\(\omega\) and obtains \(O(\omega m+\omega^2n)\). The stronger \(O(m+\omega^2n)\) bound
+asked about in \cite[Section~7]{CoudertDucoffe2018} does not follow.
+
+\paragraph{Example.} In \cref{fig:example}, deleting \(S=\{0,1,2\}\) leaves full
+components \(\{3,4\}\) and \(\{5\}\). Rooting at 4 loses the first. In \(R=\{1,2,5\}\) the
+labels are \(\{0,3\},\{0,3\},\{0\}\). With \(k=3\), choose 1 and then 2. The search
+records \(\{5\}\) with boundary \(S\) despite two earlier nonclique boundaries.
+\input{example-figure}

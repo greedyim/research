@@ -1,0 +1,14 @@
+{'classes': 1000, 'connected': 566, 'bounded': 48000, 'adaptive': 8000, 'probes': 22640, 'witnesses': 5569, 'seconds': 3.2}
+{'classes': 2000, 'connected': 1285, 'bounded': 96000, 'adaptive': 16000, 'probes': 51400, 'witnesses': 13182, 'seconds': 6.6}
+{'classes': 3000, 'connected': 2137, 'bounded': 144000, 'adaptive': 24000, 'probes': 85480, 'witnesses': 23629, 'seconds': 10.4}
+{'classes': 4000, 'connected': 3020, 'bounded': 192000, 'adaptive': 32000, 'probes': 120800, 'witnesses': 35823, 'seconds': 14.4}
+{'classes': 5000, 'connected': 3956, 'bounded': 240000, 'adaptive': 40000, 'probes': 158240, 'witnesses': 49229, 'seconds': 18.3}
+{'classes': 6000, 'connected': 4917, 'bounded': 288000, 'adaptive': 48000, 'probes': 196680, 'witnesses': 64444, 'seconds': 22.3}
+{'classes': 7000, 'connected': 5866, 'bounded': 336000, 'adaptive': 56000, 'probes': 234640, 'witnesses': 77692, 'seconds': 26.3}
+{'classes': 8000, 'connected': 6830, 'bounded': 384000, 'adaptive': 64000, 'probes': 273200, 'witnesses': 93173, 'seconds': 30.4}
+{'classes': 9000, 'connected': 7806, 'bounded': 432000, 'adaptive': 72000, 'probes': 312240, 'witnesses': 109746, 'seconds': 34.8}
+{'classes': 10000, 'connected': 8790, 'bounded': 480000, 'adaptive': 80000, 'probes': 351600, 'witnesses': 127512, 'seconds': 39.0}
+{'classes': 11000, 'connected': 9779, 'bounded': 528000, 'adaptive': 88000, 'probes': 391160, 'witnesses': 146838, 'seconds': 42.9}
+{'classes': 12000, 'connected': 10773, 'bounded': 576000, 'adaptive': 96000, 'probes': 430920, 'witnesses': 167596, 'seconds': 47.1}
+{'classes': 12346, 'connected': 11117, 'bounded': 592608, 'adaptive': 98768, 'probes': 444680, 'witnesses': 176335, 'seconds': 48.5}
+PASS

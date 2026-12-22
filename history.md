@@ -1,0 +1,13 @@
+# History
+
+## 22 December 2026 · v0.2 · First public version
+
+[Family 0001](CONTENTS.md#family-0001) is available in the [research repository](https://github.com/greedyim/research). Both English manuscripts use an anonymous 11-point article layout, separate section files and a BibTeX bibliography. Paper A includes four TikZ figures. The theorem numbers and cross-references have changed. The mathematical claims and verification data are unchanged.
+
+## 22 December 2026 · Initial draft · v0.1
+
+[Family 0001](CONTENTS.md#family-0001) contains two English manuscripts. Paper A addresses bounded separators. Paper B uses the search in A to obtain full decomposition without a supplied clique number. The accompanying materials include source files, independent output comparisons, internal checks and Japanese notes.
+
+The six-vertex example corrects an earlier working note. Vertex 5 has external label {0} in the region {1, 2, 5}. The correction leaves the selected root and resulting decomposition unchanged.
+
+Version 0.1 was a working draft. The first public version is v0.2.

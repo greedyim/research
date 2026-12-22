@@ -1,0 +1,34 @@
+[
+  {
+    "id": "0001",
+    "area": "Graph algorithms",
+    "title": "Clique minimal separators",
+    "summary": "Can we decompose a graph along every clique minimal separator of size at most k in time linear in the graph size with a polynomial dependence on k? A common BFS root for many unknown components gives a positive answer. A second paper uses this search to compute the unrestricted decomposition.",
+    "papers": [
+      {
+        "id": "0001-A",
+        "folder": "0001-A-clique-bfs",
+        "title": "Clique Minimal Separators of Bounded Size via Breadth-First Search",
+        "version": "0.2",
+        "date": "2026-12-22",
+        "status": "Unrefereed",
+        "depends": [],
+        "checks": "592,608 bounded output comparisons on eight vertices. No formal proof.",
+        "abstract": "We enumerate all nonempty clique minimal separators of size at most k and compute the maximal k-atoms in deterministic O(km + k²n) time. This answers Ducoffe's bounded-size question. The search recovers all but at most one full component per target, then removes spurious boundaries by contracting edges of a tree decomposition."
+      },
+      {
+        "id": "0001-B",
+        "folder": "0001-B-adaptive",
+        "title": "Clique Decomposition Without a Supplied Clique Number",
+        "version": "0.2",
+        "date": "2026-12-22",
+        "status": "Unrefereed",
+        "depends": [
+          "0001-A"
+        ],
+        "checks": "98,768 adaptive output comparisons and 444,680 threshold calls. No formal proof.",
+        "abstract": "We compute a full decomposition in O(ωm + ω²n) time without knowing the clique number ω. A threshold test returns an h-clique or certifies that no clique minimal separator has size at least h. This establishes the polynomial dependence on ω conjectured by Coudert and Ducoffe. The stronger O(m + ω²n) bound does not follow."
+      }
+    ]
+  }
+]

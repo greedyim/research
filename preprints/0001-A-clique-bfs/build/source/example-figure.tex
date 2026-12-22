@@ -1,0 +1,25 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+ v/.style={draw=black!70,circle,minimum size=6mm,inner sep=1pt,font=\small,fill=white},
+ s/.style={v,fill=blue!10}]
+\foreach \x/\i in {0/0,2/1,4/2}
+ \node[font=\small] at (\x,3.15) {\(L_{\i}\)};
+\node[v,fill=orange!12] (4) at (0,1.25) {4};
+\node[s] (0) at (2,2.45) {0};
+\node[v] (3) at (2,0.05) {3};
+\node[s] (1) at (4,2.45) {1};
+\node[s] (2) at (4,0.05) {2};
+\node[v] (5) at (5.65,1.25) {5};
+\draw (4)--(0)--(1)--(3)--(4) (0)--(2)--(3)
+ (1)--(2)--(5)--(1) (0) to[out=20,in=90] (5);
+\node[align=left,anchor=west,font=\small] at (6.85,1.32)
+ {\(S=\{0,1,2\}\)\\[4pt]\(R=\{1,2,5\}\)\\[4pt]
+ \(\lambda_R(1)=\lambda_R(2)=\{0,3\}\)\\[4pt]
+ \(\lambda_R(5)=\{0\}\)};
+\end{tikzpicture}
+\caption{BFS from vertex \(4\). The shaded clique \(S\) has two full
+components. In the input file for the bounded algorithm the names of \(0\)
+and \(4\) are interchanged to place the intended root first.}
+\label{fig:example}
+\end{figure}

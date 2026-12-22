@@ -1,0 +1,44 @@
+\section{Running time and comparison with prior work}\label{sec:complexity}
+
+We use integer vertex indices and words large enough for polynomially many addresses.
+For each connected component of order at least three cap \(k\) at \(n-2\) locally.
+Smaller components are already atoms.
+
+\paragraph{Search.} A call on \(q\) blocks and \(e\) edges produces quotients \(Q_j\) with
+\[
+ \sum_j |E(Q_j)|\le e,\qquad
+ \sum_j (|V(Q_j)|-1)\le q-1,\qquad \#\{j\}\le q-1 .
+\]
+An edge passes only to its own layer or the shallower of its two layers. Each nonroot
+block appears once at its own level. Every additional virtual block corresponds to a
+child at the next deeper level, and every child has a block at its own level. This
+proves the inequalities, including for parallel edges. Summing by depth gives \(O(n)\)
+blocks and \(O(m)\) edges per depth. Build the layers in decreasing order using
+component identifiers from the previous iteration. Each edge is scanned constantly
+often. Timestamp arrays support truncated unions and comparisons in time linear in
+the lengths scanned. Lists are charged to block occurrences. A merged list reused at
+a shallower layer is charged to its new occurrence there. Thus one depth costs
+\(O(m+kn)\). There are at most \(k+1\) depths.
+
+\paragraph{Postprocessing.} Represent each union of blocks by a node pointing to its
+constituent nodes. Store its size and minimum vertex. The resulting acyclic graph has
+\(O(kn)\) arcs and nodes. Group the \(O(kn)\) records by minimum and size with two
+counting sorts. \cref{lem:laminar} makes this key unique to a set. There are at most
+\(2n-1\) distinct nonempty sets, as seen by adjoining all singletons and \(V\) to the
+laminar family. Batch the \(O(k^2n)\) boundary pair tests by first endpoint and mark
+its neighbors once. This takes \(O(m+k^2n)\) time.
+
+Propagate the smallest retained region at each union node down to its constituents in
+reverse creation order to find owners, defaulting to \(V\). The parent of \(C\) is the
+smallest region among the owners of vertices of \(\bd C\). Indeed, connectivity of its
+parent forces an edge from \(C\) to its parent's own vertices, and all other boundary
+owners are ancestors. Bag sizes suffice to select contractions. Sort each boundary
+internally and radix-sort the surviving lists with padding in \(O(nk\log(k+1)+nk)\)
+time. This yields distinct targets and completes the proof of \cref{thm:main}.
+
+\paragraph{Comparison.} Coudert and Ducoffe \cite{CoudertDucoffe2018} give an
+\(O(T(G)+\omega^2 n)\) bound for full decomposition, where \(T\) is the cost of minimal
+triangulation. Heng, Sun and Guo \cite[Proposition~3.4]{Heng2026} give an \(O(nm)\)
+recursive approach. Korhonen \cite[Theorem~1.2]{Korhonen2025} constructs a
+\((k+1)\)-lean decomposition in \(k^{O(k^2)}n+O(m)\) time for \(k\ge2\). The next section
+explains its relevance to fixed \(k\).

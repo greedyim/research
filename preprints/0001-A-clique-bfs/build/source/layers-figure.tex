@@ -1,0 +1,32 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  v/.style={circle,draw=black!65,fill=white,minimum size=5.8mm,inner sep=1pt,font=\small},
+  s/.style={v,fill=blue!8},
+  every node/.style={font=\small}]
+\node at (0,2.85) {\(L_d\)};
+\node at (2,2.85) {\(L_{d+1}\)};
+\node at (4.35,2.85) {\(L_{>d+1}\)};
+\node[s] (a) at (0,1.75) {\(a\)};
+\node[s] (b) at (0,0.3) {\(b\)};
+\node[s] (f) at (2,2.15) {\(f\)};
+\node[v] (x) at (2,1.08) {\(x\)};
+\node[v] (y) at (2,0) {\(y\)};
+\node[v] (u) at (3.9,1.15) {\(u\)};
+\node[v] (v) at (5,1.65) {\(v\)};
+\node[v] (w) at (5,0.2) {\(w\)};
+\draw (a)--(b)--(f)--(a) (a)--(x)--(f) (b)--(y)--(w)
+  (x)--(u)--(v)--(w)--(u);
+\draw[-{Stealth[length=2mm]}] (5.85,1.15)--(7.4,1.15);
+\node[s] (ff) at (8.3,2.15) {\(f\)};
+\node[v] (xx) at (8.3,1.08) {\(x\)};
+\node[v] (yy) at (8.3,0) {\(y\)};
+\node[v,fill=orange!10] (D) at (10.25,0.65) {\(D\)};
+\draw (ff)--(xx)--(D)--(yy);
+\node at (9.25,2.85) {Child quotient};
+\end{tikzpicture}
+\caption{Passing to layer \(d+1\). The boundary vertices \(a,b\) leave the
+region and \(f\) remains real. The connected set \(\{u,v,w\}\) becomes
+one virtual block \(D\).}
+\label{fig:layers}
+\end{figure}

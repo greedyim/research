@@ -1,0 +1,48 @@
+\section{Simultaneous coverage of all targets}\label{sec:coverage}
+
+For the analysis (see \cref{fig:layers}), track all full components of a fixed target together. Initially
+all are intact. At a call with \(F\ne\varnothing\), stop tracking the component
+containing the root, if any. Each block of a tracked component lies entirely inside
+it. Hence at most one component is lost in that call.
+
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label[lemma]{lem:layers}
+If the minimum distance from the root to \(F\) is \(d\), every surviving full component
+has minimum distance \(d+1\). In the children for \(i=d+1\), every survivor remains
+intact and at least one member of \(F\) leaves the region.
+\end{lemma}
+
+
+\begin{proof}
+Every path into a survivor from outside it must pass through \(F\), and every \(f\in F\)
+touches every survivor. This proves the distance assertion. Since \(F\) is a clique, it
+lies in \(L_d\cup L_{d+1}\). No deeper component can cross the boundary of a survivor.
+The members of \(F\) in \(L_{d+1}\) remain real. If any remain, they join all survivors
+in the same child. Otherwise each survivor is a child by itself.
+\end{proof}
+\input{layers-figure}
+
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label[lemma]{lem:coverage}
+For each target \(S\), all but at most one of its full components are recorded with
+boundary \(S\) by depth \(|S|\).
+\end{lemma}
+
+
+\begin{proof}
+Initially the assumptions of \cref{lem:root} hold. In the transition of
+\cref{lem:layers}, only real members of \(S\) can become new outside neighbors of a
+surviving component. Its labels therefore stay exact subsets of \(S\), including after
+contractions. This proves the induction on the search state.
+
+A loss after the initial call requires \(\bd R=A\) by \cref{lem:root}. Then in \(G-S\) no
+edge leaves \(R\). Every full component touches a vertex of the nonempty set \(F\) and so
+lies inside \(R\), since a neighbor outside \(R\) would belong to \(A\). Any previously
+lost component contains an earlier root block excluded from \(R\), a contradiction.
+Thus at most one loss is possible in total. There are at least two full components
+initially. While \(F\) remains nonempty the quotient contains both a survivor and a
+member of \(F\), and each transition decreases \(|F|\). When \(F\) becomes empty each
+survivor is recorded before the stopping test.
+\end{proof}

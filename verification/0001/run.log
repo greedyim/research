@@ -1,0 +1,9 @@
+n, cumulative adaptive cases, cumulative probes
+1 1 0
+2 5 0
+3 17 0
+4 61 24
+5 231 234
+6 1167 2250
+7 8475 26134
+800 planted examples passed with the original bounded algorithm as cross-check.

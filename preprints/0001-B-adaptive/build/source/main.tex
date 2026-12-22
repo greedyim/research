@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{linkblue}{RGB}{28,65,105}
+\usepackage[colorlinks=true,allcolors=linkblue]{hyperref}
+\hypersetup{pdftitle={Clique Decomposition Without a Supplied Clique Number},
+            pdfauthor={}}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+\pdftrailerid{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bd}{\partial}
+\newcommand{\lam}{\lambda}
+\newcommand{\sm}{\setminus}
+\title{Clique Decomposition Without a Supplied Clique Number}
+\author{}
+\date{December 22, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a deterministic \(O(\omega m+\omega^2n)\) algorithm for full decomposition by
+clique minimal separators, where \(\omega\) is the clique number of the input graph.
+The algorithm receives neither \(\omega\) nor an upper bound on it. It uses the bounded
+search developed in our companion paper. This proves the polynomial-dependence
+conjecture of Coudert and Ducoffe. The new ingredient is an asymmetric threshold
+test. It either exhibits an \(h\)-clique or certifies that no clique minimal separator
+has size at least \(h\). We compress the samples of this test by grouping occurrences
+of the same contracted vertex set.
+\end{abstract}
+
+\section{Introduction}\label{sec:introduction}
+
+We use the word RAM model of \cite{Bounded} with a finite simple undirected graph
+\(G\) of order \(n\ge1\) and size \(m\). The task is to report every nonempty clique minimal separator
+once, together with the vertex sets of the atoms. As in \cite{Bounded}, disconnected
+graphs are handled componentwise. A separator is minimal for a pair. An atom is a
+maximal set in one component in which no two vertices can be separated by a clique
+disjoint from the pair.
+
+
+\Needspace{8\baselineskip}
+\begin{theorem}\label{thm:main}
+The full output can be computed deterministically in \(O(\omega m+\omega^2n)\) time
+without knowing \(\omega\).
+\end{theorem}
+
+
+\paragraph{Relation to prior work.} Ducoffe \cite[p.~91]{Ducoffe2016} observed that a
+polynomial dependence on a separator size limit suffices for a polynomial dependence
+on a supplied clique number. We remove that input requirement while retaining the
+bound of \cite{Bounded} with \(k=\omega\). In particular this proves the
+polynomial-dependence conjecture of Coudert and Ducoffe
+\cite[Section~7]{CoudertDucoffe2018}. Their stronger target of \(O(m+\omega^2n)\)
+remains beyond our bound.
+
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label[lemma]{lem:threshold}
+For \(2\le h\le n-2\), in \(O(hm+h^2n)\) time we can return either an actual clique of
+size \(h\) or a correct statement that no clique minimal separator has size at least
+\(h\).
+\end{lemma}
+
+
+These outcomes need not be exclusive. For instance, a complete graph contains cliques
+of every feasible size and has no clique minimal separator. A returned clique need
+not separate any pair. A negative answer says nothing about the existence of
+arbitrary \(h\)-cliques. The test never has to find a maximum clique.
+
+Simply stopping when two consecutive size limits yield the same output would be
+unsound. The union of two cliques, each properly containing their large intersection, has a single minimal
+separator, which can remain invisible through many increases in the limit.
+
+\paragraph{Proof strategy.}
+Doubling the threshold is inexpensive as long as each increase is justified by a
+clique. To justify stopping, we must guarantee that every large separator contributes
+a witness. We generate candidate witnesses during the search in \cref{sec:witnesses}.
+In \cref{sec:compression} we retain only linearly many of them and prove
+\cref{thm:main}.
+
+\input{witnesses}
+\input{compression}
+\input{checks}
+
+\bibliographystyle{plain}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliography{references}
+\end{document}

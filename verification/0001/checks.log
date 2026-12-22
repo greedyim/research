@@ -1,0 +1,4 @@
+All labeled graphs 1..6: 33867 cuts by size: [0, 32341, 23086, 2070, 15, 0, 0]
+Random and planted 7..14: 1000 cuts by size: [0, 588, 422, 272, 255, 216, 317]
+Path powers passed.
+Variable k cases: 2539 All tests passed.
