@@ -1,3 +1,4 @@
+import Reach
 import Chooser
 import Routing
 
@@ -62,14 +63,21 @@ theorem in_pool (v : Valid G t) (x : Fin N) (rx : t.R x) : lead t x ∈ leaders 
   obtain ⟨r,e⟩ := lead_spec x rx
   exact (mem_leaders _).mpr ⟨r,(lead_same v rx r e).symm⟩
 
+-- Pass the pool explicitly so that numbering a vertex never rebuilds
+-- the list of all representatives.
+@[noinline] def rankIn (pool : List (Fin N)) (eq : pool = leaders t)
+    (v : Valid G t) (s : Fin N) (rs : t.R s) (x : Fin N) : Fin (leaders t).length :=
+  if h : t.R x then
+    ⟨pool.idxOf (lead t x), by rw [eq]; exact List.idxOf_lt_length_of_mem (in_pool v x h)⟩
+  else
+    ⟨pool.idxOf (lead t s), by rw [eq]; exact List.idxOf_lt_length_of_mem (in_pool v s rs)⟩
+
 def number (v : Valid G t) (s : Fin N) (rs : t.R s) (x : Fin N) :
-    Fin (leaders t).length :=
-  if h : t.R x then ⟨_,List.idxOf_lt_length_of_mem (in_pool v x h)⟩
-  else ⟨_,List.idxOf_lt_length_of_mem (in_pool v s rs)⟩
+    Fin (leaders t).length := rankIn (leaders t) rfl v s rs x
 
 theorem numbered (v : Valid G t) (s : Fin N) (rs : t.R s) (x : Fin N) (rx : t.R x) :
     (leaders t).get (number v s rs x) = lead t x := by
-  unfold number
+  unfold number rankIn
   rw [dite_eq_left rx]
   exact List.getElem_idxOf _
 
@@ -78,7 +86,7 @@ theorem back (v : Valid G t) (s : Fin N) (rs : t.R s) (i : Fin (leaders t).lengt
   obtain ⟨rx,e⟩ := (mem_leaders _).mp (List.get_mem (leaders t) i)
   have nd : (leaders t).Nodup := List.Pairwise.filter _ (List.nodup_finRange _)
   apply Fin.ext
-  unfold number
+  unfold number rankIn
   rw [dite_eq_left rx]
   simp only [e]
   exact nd.idxOf_getElem _ _
@@ -88,7 +96,7 @@ theorem num_same (v : Valid G t) (s : Fin N) (rs : t.R s) (x y : Fin N) (rx : t.
   constructor
   · intro e
     apply Fin.ext
-    unfold number
+    unfold number rankIn
     rw [dite_eq_left rx,dite_eq_left ry]
     simp only [lead_same v rx ry e]
   · intro e
@@ -99,14 +107,15 @@ theorem num_same (v : Valid G t) (s : Fin N) (rs : t.R s) (x y : Fin N) (rx : t.
     rw [eq] at p
     exact v.trans rx r' ry p (v.sym ry r' p')
 
-
+@[noinline] def representatives (pool : List (Fin N)) : Cached (Fin pool.length → Fin N) :=
+  ⟨pool.get⟩
 
 def layout (v : Valid G t) (s : Fin N) (rs : t.R s)
     (net : Network G) (id : Fin N → Fin (leaders t).length)
     (ids : ∀ x, id x = number v s rs x) :
     Layout G t (project t.R id net).adj where
   id := id
-  rep := (leaders t).get
+  rep := (representatives (leaders t)).read
   inside i := ((mem_leaders _).mp (List.get_mem (leaders t) i)).1
   sectionID i := (ids _).trans (back v s rs i)
   same x y rx ry := by rw [ids,ids]; exact num_same v s rs x y rx ry
@@ -149,10 +158,11 @@ theorem make_exact (b : Layout G t a) (net : Network G) :
         exact ⟨out,z,rz,((b.same x z rx rz).mp same).symm,e⟩
 
 @[noinline] def assemble (v : Valid G t) (s : Fin N) (rs : t.R s) (net : Network G) : Frame G t :=
-  let table := Vector.ofFn (number v s rs)
+  let pool := leaders t
+  let table := Vector.ofFn (rankIn pool rfl v s rs)
   let id := fun x : Fin N => table[x.val]
   let p := project t.R id net
-  let b := layout v s rs net id (by intro x; simp [id,table])
+  let b := layout v s rs net id (by intro x; simp [id,table,pool,number])
   ⟨_,p.adj,b,makeLabels b p.boundary,make_exact b net,b.id s⟩
 
 end CliqueCoverage.Engine

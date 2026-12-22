@@ -47,6 +47,42 @@ theorem cardinal_eq (P : PredV (Fin N)) [DecidablePred P] (g : Graph (Fin N)) :
   exact Subsingleton.elim _ _ |> fun (e : (inferInstance : Decidable (P x)) =
       Classical.propDecidable (P x)) => congrArg (@decide (P x)) e
 
+-- The same predicate serves labels, inherited virtual contacts and boundaries.
+-- Evaluate it by marking destinations of the selected sources.
+@[noinline] def neighbors (net : Network G) (S : PredV (Fin N)) [DecidablePred S] :
+    Cached (DecidablePred (fun y => ∃ x, S x ∧ G.edge x y)) :=
+  let ends := (net.rows.filter fun e => decide (S e.1)).map Prod.snd
+  let mask := paint true ends (Vector.replicate N false)
+  ⟨fun y => decidable_of_iff (mask[y.val] = true) (by
+    simp [mask,painted,ends,List.mem_map,net.spec]
+    grind)⟩
+
+@[noinline] def outsideMask (net : Network G) (R : PredV (Fin N)) [DecidablePred R] :
+    Cached (DecidablePred (Boundary G R)) :=
+  let ns := neighbors net R
+  ⟨fun y => @instDecidableAnd _ _ (inferInstanceAs (Decidable (¬ R y))) (ns.read y)⟩
+
+@[noinline] def labelMask (net : Network G) (c : State (Fin N)) [DecidablePred c.R]
+    [DecidableRel c.same] (z : Fin N) : Cached (DecidablePred (label G c z)) :=
+  let ns := neighbors net (fun u => c.R u ∧ c.same z u)
+  ⟨fun y =>
+    letI := ns.read y
+    decidable_of_iff (¬ c.R y ∧ ∃ x, (c.R x ∧ c.same z x) ∧ G.edge x y)
+      (by simp [label,and_assoc])⟩
+
+@[noinline] def contactMask (net : Network G) (t : State (Fin N)) [DecidablePred t.R]
+    [DecidablePred t.real] (R : PredV (Fin N)) [DecidablePred R] :
+    Cached (DecidablePred (virtualTouch G t R)) :=
+  let ns := neighbors net (fun y => t.R y ∧ ¬ R y ∧ ¬ t.real y)
+  ⟨fun u =>
+    letI := ns.read u
+    decidable_of_iff (∃ y, (t.R y ∧ ¬ R y ∧ ¬ t.real y) ∧ G.edge y u)
+      (by
+        unfold virtualTouch
+        constructor
+        · rintro ⟨y,⟨a,b,c⟩,e⟩; exact ⟨y,a,b,c,G.symm e⟩
+        · rintro ⟨y,a,b,c,e⟩; exact ⟨y,⟨a,b,c⟩,G.symm e⟩)⟩
+
 def childJob (j : Job G) (k : Nat) (d : Fin N → Nat) (f : ∃ r, BFS G j.state r d)
     (tab : Desc.Zones G j.state d) (x : Fin N) (rx : j.state.R x) : Job G := by
   let t := j.state
@@ -67,9 +103,9 @@ def childJob (j : Job G) (k : Nat) (d : Fin N → Nat) (f : ∃ r, BFS G j.state
   refine ⟨j.net,child G k t d i x,val,x,⟨⟨rx,Nat.le_refl _⟩,.start⟩,
     (inferInstance : DecidablePred c.R),(inferInstance : DecidableRel c.same),
     (inferInstance : DecidablePred c.real),?_⟩
+  letI : DecidablePred (virtualTouch G t c.R) := (contactMask j.net t c.R).read
   letI : DecidablePred (child G k t d i x).bad := fun z => by
-    letI : DecidablePred (label G c z) := fun _ => by unfold label; infer_instance
-    letI : DecidablePred (virtualTouch G t c.R) := fun _ => by unfold virtualTouch; infer_instance
+    letI : DecidablePred (label G c z) := (labelMask j.net c z).read
     change Decidable (k < size G (label G c z) ∨
       ∃ u, c.R u ∧ c.same z u ∧ (t.bad u ∨ virtualTouch G t c.R u))
     rw [← cardinal_eq (label G c z) G]
@@ -110,7 +146,7 @@ def seen (law : LevelLaw N) (k : Nat) (conn : Connected G.edge (fun _ => True))
 def candidate (k : Nat) (j : Job G) : Option (List (Fin N)) :=
   letI := j.active
   letI := j.bad
-  letI : DecidablePred (Boundary G j.state.R) := fun _ => by unfold Boundary; infer_instance
+  letI : DecidablePred (Boundary G j.state.R) := (outsideMask j.net j.state.R).read
   let xs := G.vertices.filter fun x => decide (Boundary G j.state.R x)
   if (∀ x, j.state.R x → ¬ j.state.bad x) ∧ 0 < xs.length ∧ xs.length ≤ k then
     some xs else none

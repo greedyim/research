@@ -1,10 +1,11 @@
-"""Check the compiled Lean program against the definitions on tiny graphs."""
+"""Check the compiled Lean program against definitions and explicit graph families."""
 from itertools import combinations
 from pathlib import Path
 from subprocess import run
 import json
 import random
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 PROGRAM = HERE / ".lake/build/bin/clique"
@@ -74,6 +75,24 @@ def sampled():
     return count
 
 
+def families():
+    """Check all rows by closed formulas beyond the subset oracle's range."""
+    for n in (32, 64, 128):
+        for first, name in enumerate(("path", "fan")):
+            edges = [(i, i + 1) for i in range(n - 1)]
+            if first:
+                edges.extend((0, i) for i in range(2, n))
+            data = f"{n} {len(edges)} 2\n" + "".join(f"{x} {y}\n" for x, y in edges)
+            start = time.perf_counter()
+            proc = run([PROGRAM], text=True, input=data, capture_output=True, check=True, timeout=180)
+            elapsed = time.perf_counter() - start
+            cuts, bags = map(json.loads, proc.stdout.splitlines())
+            hub = [0] if first else []
+            assert sorted(cuts) == [hub + [i] for i in range(1 + first, n - 1)]
+            assert sorted(bags) == [hub + [i, i + 1] for i in range(first, n - 1)]
+            print(name, n, len(cuts), len(bags), f"{elapsed:.4f} s", flush=True)
+
+
 def main(limit):
     if not __debug__:
         raise RuntimeError("Enable Python assertions")
@@ -94,3 +113,5 @@ def main(limit):
 
 if __name__ == "__main__":
     main(5 if "--full" in sys.argv else 4)
+    if "--families" in sys.argv:
+        families()
