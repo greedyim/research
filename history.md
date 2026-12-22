@@ -1,5 +1,9 @@
 # History
 
+## 22 December 2026 · 0001-A v0.3 · Lean verification
+
+[Paper A](preprints/0001-A-clique-bfs/article.pdf) adopts a smallest-region argument for atoms and a sibling argument for surviving separators. The [Lean development](lean/0001-A/README.md) verifies both connected-case outputs, a bound on selected operations and the comparison count for a boundary sorter. The word RAM claim is unchanged. Paper B and the C++ implementation are unchanged.
+
 ## 22 December 2026 · C++17 implementation of family 0001
 
 The [single-header library and CLI](implementations/0001/README.md) implement bounded and adaptive decomposition and expose the threshold test from paper B. Both algorithms were checked against the independent pair-based oracle on all eight-vertex isomorphism classes and on 1,000 further inputs. The manuscripts remain at v0.2.

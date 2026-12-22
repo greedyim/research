@@ -32,9 +32,15 @@ Propagate the smallest retained region at each union node down to its constituen
 reverse creation order to find owners, defaulting to \(V\). The parent of \(C\) is the
 smallest region among the owners of vertices of \(\bd C\). Indeed, connectivity of its
 parent forces an edge from \(C\) to its parent's own vertices, and all other boundary
-owners are ancestors. Bag sizes suffice to select contractions. Sort each boundary
-internally and radix-sort the surviving lists with padding in \(O(nk\log(k+1)+nk)\)
-time. This yields distinct targets and completes the proof of \cref{thm:main}.
+owners are ancestors. Bag sizes suffice to select contractions. There are at most
+\(n-1\) surviving edges. Sort the vertex indices of each surviving boundary.
+Even insertion sort uses at most \((n-1)k(k-1)/2\) comparisons in total and
+\(O(nk^2)\) time. Pad each row to length \(k\) with a sentinel distinct from all
+indices. Stable counting passes from the last column to the first and a scan
+removing adjacent duplicates take \(O(nk)\) time. The bags use at most \(n+nk\)
+vertex entries since the sets \(D_R\) partition \(V\). All storage, including
+temporary tables, is bounded by the work to initialize it. This proves
+\cref{thm:main}.
 
 \paragraph{Comparison.} Coudert and Ducoffe \cite{CoudertDucoffe2018} give an
 \(O(T(G)+\omega^2 n)\) bound for full decomposition, where \(T\) is the cost of minimal

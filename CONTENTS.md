@@ -16,9 +16,9 @@ Can we decompose a graph along every clique minimal separator of size at most k 
 
 We enumerate all nonempty clique minimal separators of size at most k and compute the maximal k-atoms in deterministic O(km + k²n) time. This answers Ducoffe's bounded-size question. The search recovers all but at most one full component per target, then removes spurious boundaries by contracting edges of a tree decomposition.
 
-v0.2 · 2026-12-22 · Unrefereed · [Source and citation](preprints/0001-A-clique-bfs/README.md)
+v0.3 · 2026-12-22 · Unrefereed · [Source and citation](preprints/0001-A-clique-bfs/README.md)
 
-592,608 bounded output comparisons on eight vertices. No formal proof.
+592,608 bounded output comparisons on eight vertices. Lean verifies connected-case outputs and selected event bounds.
 
 ### [0001-B · Clique Decomposition Without a Supplied Clique Number](preprints/0001-B-adaptive/article.pdf)
 

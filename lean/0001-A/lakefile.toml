@@ -1,0 +1,90 @@
+name = "cliqueBFS"
+defaultTargets = ["Solution"]
+
+[[lean_lib]]
+name = "CliqueCoverage"
+
+[[lean_lib]]
+name = "Regions"
+
+[[lean_lib]]
+name = "Bags"
+
+[[lean_lib]]
+name = "Reduction"
+
+[[lean_lib]]
+name = "Charges"
+
+[[lean_lib]]
+name = "Bounds"
+
+[[lean_lib]]
+name = "Indexing"
+
+[[lean_lib]]
+name = "Radix"
+
+[[lean_lib]]
+name = "LaminarCount"
+
+[[lean_lib]]
+name = "Lists"
+
+[[lean_lib]]
+name = "Trace"
+
+[[lean_lib]]
+name = "Work"
+
+[[lean_lib]]
+name = "Ledger"
+
+[[lean_lib]]
+name = "Concrete"
+
+[[lean_lib]]
+name = "UnionDAG"
+
+[[lean_lib]]
+name = "Metadata"
+
+[[lean_lib]]
+name = "Propagation"
+
+[[lean_lib]]
+name = "Owners"
+
+[[lean_lib]]
+name = "FirstChoice"
+
+[[lean_lib]]
+name = "SweepTags"
+
+[[lean_lib]]
+name = "Buffer"
+
+[[lean_lib]]
+name = "Regroup"
+
+[[lean_lib]]
+name = "RecordTest"
+
+[[lean_lib]]
+name = "ExtendedCost"
+
+[[lean_lib]]
+name = "Specification"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Model"
+
+[[lean_lib]]
+name = "Challenge"
+
+
+[[lean_lib]]
+name = "Canonical"

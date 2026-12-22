@@ -9,3 +9,7 @@ verification/*/regenerated.*
 .DS_Store
 /implementations/0001/clique-bfs
 /implementations/0001/smoke
+.lake/
+*.olean*
+*.ilean
+*.ir

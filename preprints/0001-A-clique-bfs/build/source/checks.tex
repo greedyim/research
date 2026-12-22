@@ -35,7 +35,19 @@ Variable bounds on 450 instances & 2,539\\
 \hline
 \end{tabular}
 \end{center}
-\paragraph{Provenance.} This work was developed in dialogue with ChatGPT, which
-assisted with algorithm design, proof writing, literature searches, implementation
-and testing. The proofs have not undergone independent peer review or machine
-formalization.
+\paragraph{Formal verification.}
+In \texttt{lean/0001-A}, the Lean theorem \texttt{CliqueCoverage.Release.certified}
+covers one connected component. It proves existence of complete mathematical
+search layers and correctness of both duplicate-free outputs for every such
+family of layers. Its statement uses a partition of the undeleted vertices to
+express separation. It also bounds a specified count of search and reduction
+events by \(8km+56k^2n\). A separate comparison count for insertion sort on
+the surviving boundaries is at most \((n-1)k(k-1)/2\), matching
+\cref{sec:complexity}. Run \texttt{lake comparator --paranoid} in a clean project on Linux
+with Lean 4.37.0 and Bubblewrap. The implementation, the cost of realizing the
+search layers and the full word RAM time and space analysis remain outside
+the formal claim.
+
+\paragraph{Provenance.} ChatGPT assisted with algorithm design, proofs, literature
+searches, implementation, testing and formalization. This work has not undergone
+independent peer review.

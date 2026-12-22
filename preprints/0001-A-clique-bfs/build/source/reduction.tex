@@ -23,22 +23,25 @@ remaining edges are precisely the targets.
 
 
 \begin{proof}
-Each bag consists of pairwise inseparable vertices by \cref{sec:tree}. For any
-pairwise inseparable set, the occurrence subtrees of any two vertices must intersect.
-Otherwise an intervening edge would separate them by a clique of size at most \(k\). By
-the Helly property for subtrees of a tree, one bag contains the set. Incomparability
-now proves the first assertion.
+Every bag is pairwise inseparable by \cref{sec:tree}. Conversely, let \(A\) be a
+nonempty pairwise inseparable set. In the original inclusion tree choose a smallest
+region \(R\) meeting \(A\). A vertex of \(A\) outside \(R\cup\bd R\) would be separated
+from \(A\cap R\) by \(\bd R\). No child of \(R\) meets \(A\), so
+\(A\subseteq D_R\cup\bd R=B_R\). Some remaining bag contains \(B_R\).
+Incomparability now gives exactly the maximal sets.
 
-Let \(S\) be a remaining intersection and take a vertex from each endpoint bag outside
-\(S\). The two vertices lie in different components of \(G-S\). For either vertex \(x\),
-its component \(X\) satisfies \(\bd X\subseteq S\). If \(s\in S\sm\bd X\), then the clique
-\(\bd X\) separates \(x,s\) in the same bag, a contradiction. Thus both components are
-full.
+Consider a remaining edge with intersection \(S\). Choose \(x,y\) in the two endpoint
+bags outside \(S\), one in each. Deleting \(S\) separates them by the tree
+decomposition. For any \(T\subsetneq S\), take \(s\in S\sm T\). Both pairs \(x,s\) and
+\(s,y\) share a bag, so both are connected in \(G-T\) since \(T\) is a clique of size
+at most \(k\). This proves minimality for the same pair \(x,y\).
 
-Conversely, let \(X,Y\) be two full components of a target \(S\). The bags meeting \(X\)
-form a subtree, disjoint from the analogous subtree for \(Y\) by pair separation. Every
-\(s\in S\) touches both components and hence occurs along the connecting path. The
-first edge leaving the subtree for \(X\) has intersection containing \(S\). Any extra
-vertex lies outside \(X\) and shares a bag with a vertex of \(X\), contradicting
-separation by \(S\). The intersection is exactly \(S\).
+Finally let \(S\) be a target. By \cref{lem:coverage}, some full component \(C\) of
+\(G-S\) is a node. Write \(P\) for its parent. If the edge to \(P\) survives, we are
+done. Otherwise \(B_P=S\). Take another full component \(Y\) and a vertex
+\(z\in D_P\). As \(z\in S\), it has a neighbor \(y\in Y\). Then \(y\in P\), since
+otherwise it would lie in \(\bd P\subseteq S\). Thus \(y\) lies in a child \(H\ne C\)
+of \(P\). Since \(\bd H\subseteq B_P=S\), connectedness gives \(Y\subseteq H\).
+Every vertex of \(S\) lies outside \(H\) and touches \(Y\), so \(\bd H=S\).
+Only one child was selected at \(P\), hence the edge to \(H\) survives.
 \end{proof}

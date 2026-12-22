@@ -17,7 +17,7 @@ How quickly can we decompose a graph along all clique minimal separators of size
 
 ## How to read this collection
 
-The mathematical claims and novelty statements appear in the papers. The [catalogue](CONTENTS.md) records proof dependencies and the checks performed for each manuscript. A passing finite test does not establish a general theorem. Neither paper in family 0001 has been independently refereed or formally verified.
+The mathematical claims and novelty statements appear in the papers. The [catalogue](CONTENTS.md) records proof dependencies and the checks performed for each manuscript. A passing finite test does not establish a general theorem. [Lean proofs for 0001-A](lean/0001-A/README.md) cover the connected-case outputs and selected operation counts. The [statement audit](lean/0001-A/AUDIT.md) explains what remains outside the proof, including full RAM complexity and the C++ implementation. Neither paper has been independently refereed.
 
 The first family was developed in dialogue with ChatGPT. The work included problem formulation, algorithm design, proofs, literature review, implementation and tests. Each manuscript records AI assistance. This independent collection follows the organizational example of [OpenAI/math](https://github.com/openai/math).
 

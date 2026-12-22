@@ -7,8 +7,11 @@ the subtree of bags containing \(S\) meets the subtree for each full component b
 Helly property. After contracting contained bags, every bag along the path within the
 former subtree between two such components has a vertex outside \(S\). A change of
 component gives an edge with intersection \(S\). In an arbitrary tree decomposition, a
-clique intersection need not be minimal. Here the same-bag argument applied to
-\(\bd X\) as in \cref{lem:reduction} works because the bag contains \(\bd X\). After
+clique intersection need not be minimal. For a nonempty clique intersection \(S\) of size at most \(k\)
+in the reduced lean decomposition, choose \(x,y\) as in \cref{lem:reduction}.
+If \(T\subsetneq S\) and \(s\in S\sm T\), one endpoint bag contains \(T\cup\{x,s\}\).
+Leanness there forces \(x,s\) to be connected in \(G-T\). The other bag gives the
+same conclusion for \(s,y\). Thus \(S\) is minimal for \(x,y\). After
 contracting contained bags there are at most \(n\) bags, since every nonroot bag
 introduces a vertex. The batch test of \cref{sec:complexity} therefore gives a
 fixed-\(k\) route to enumeration from \cite[Theorem~1.2]{Korhonen2025}. Our polynomial

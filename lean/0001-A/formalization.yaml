@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+project:
+  name: "Clique minimal separators via BFS (0001-A)"
+  authors: ["Anonymous"]
+  license: "NOASSERTION"
+  role: substantive-development
+sources:
+  - title: "Clique Minimal Separators of Bounded Size via Breadth-First Search"
+    id: "https://github.com/greedyim/research/tree/main/preprints/0001-A-clique-bfs"
+    type: article
+    location: "v0.3, Theorem 1.1 and Sections 2–7"
+    relationship: formalizes
+    note: "Connected-case mathematical correctness and specific operation counts."
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["05C85"]
+status:
+  scope: "Connected inputs. Both duplicate-free outputs, layer existence, event bounds and boundary sorting comparisons."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: CliqueCoverage.Release.certified
+      file: Solution.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT"]
+      tool_setup: "Lean 4.37.0 with its standard library, Lake and Comparator."
+  notes: "Developed interactively with the project owner. The challenge and solution share authorship."
+fidelity:
+  divergences: "Classical choices define mathematical layers. The proof does not cover disconnected preprocessing, executable refinement, full RAM costs, or paper B. See AUDIT.md."
+review:
+  status: self-assessed
+  notes: "A separate cut specification is proved equivalent to path separation. Independent review remains open."
+alignment:
+  namespace: CliqueCoverage
+  statements:
+    - source: "Theorem 1.1, connected-case outputs"
+      lean: Release.certified
+      module: Solution
+      status: proved
+    - source: "Lemma 6.1"
+      lean: exact_outputs
+      module: Reduction
+      status: proved
+    - source: "Section 7, event counts"
+      lean: DAG.extended_bound
+      module: ExtendedCost
+      status: proved
+    - source: "Section 7, boundary sorting comparisons"
+      lean: Paper.batch
+      module: Canonical
+      status: proved
+    - source: "Theorem 1.1, full word RAM time and space"
+      status: not-formalized

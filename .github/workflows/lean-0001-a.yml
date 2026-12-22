@@ -1,0 +1,29 @@
+name: Lean 0001-A
+on:
+  push:
+    paths: ['lean/0001-A/**', '.github/workflows/lean-0001-a.yml']
+  pull_request:
+    paths: ['lean/0001-A/**', '.github/workflows/lean-0001-a.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparator:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lean and Bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap zstd
+          cd /tmp
+          curl -fL --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+          echo "7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43  lean.tar.zst" | sha256sum -c -
+          sudo tar --zstd -xf lean.tar.zst -C /opt
+          echo /opt/lean-4.37.0-linux/bin >> "$GITHUB_PATH"
+      - name: Check the challenge against the solution
+        working-directory: lean/0001-A
+        run: sh check.sh
