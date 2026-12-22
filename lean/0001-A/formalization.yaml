@@ -16,11 +16,21 @@ classification:
   arxiv: ["cs.DS", "math.CO"]
   msc2020: ["05C85"]
 status:
-  scope: "Connected inputs. Both duplicate-free outputs, layer existence, event bounds and boundary sorting comparisons."
+  scope: "Connected inputs. Executable reference solver, exact BFS visit counts, both duplicate-free outputs, layer existence, event bounds and boundary sorting comparisons."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
   main_results:
+    - declaration: CliqueCoverage.Release.executable
+      file: Verified.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: CliqueCoverage.Release.oneCall
+      file: Verified.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
     - declaration: CliqueCoverage.Release.certified
       file: Solution.lean
       sorry_count: 0
@@ -33,7 +43,7 @@ automation:
       tool_setup: "Lean 4.37.0 with its standard library, Lake and Comparator."
   notes: "Developed interactively with the project owner. The challenge and solution share authorship."
 fidelity:
-  divergences: "Classical choices define mathematical layers. The proof does not cover disconnected preprocessing, executable refinement, full RAM costs, or paper B. See AUDIT.md."
+  divergences: "The executable reference version uses finite scans, restoration tests and closed-side intersections. Disconnected preprocessing, the fast implementation, full RAM costs and paper B are outside its claim. See AUDIT.md."
 review:
   status: self-assessed
   notes: "A separate cut specification is proved equivalent to path separation. Independent review remains open."

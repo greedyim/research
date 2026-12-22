@@ -1,5 +1,5 @@
 name = "cliqueBFS"
-defaultTargets = ["Solution"]
+defaultTargets = ["Verified"]
 
 [[lean_lib]]
 name = "CliqueCoverage"
@@ -88,3 +88,40 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Canonical"
+
+[[lean_lib]]
+name = "Frontier"
+
+[[lean_lib]]
+name = "WaveProof"
+
+[[lean_lib]]
+name = "Chooser"
+
+[[lean_lib]]
+name = "ChoiceProof"
+
+[[lean_lib]]
+name = "Packing"
+
+[[lean_lib]]
+name = "Reach"
+
+[[lean_lib]]
+name = "Recursive"
+
+[[lean_lib]]
+name = "Traversal"
+
+[[lean_lib]]
+name = "Readout"
+
+[[lean_lib]]
+name = "ReadoutProof"
+
+[[lean_lib]]
+name = "Verified"
+
+[[lean_exe]]
+name = "clique"
+root = "Main"

@@ -27,3 +27,9 @@ jobs:
       - name: Check the challenge against the solution
         working-directory: lean/0001-A
         run: sh check.sh
+      - name: Exercise the reference executable
+        working-directory: lean/0001-A
+        run: |
+          lake build clique
+          lake env lean Examples.lean
+          python3 check_cli.py

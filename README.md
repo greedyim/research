@@ -13,7 +13,7 @@ How quickly can we decompose a graph along all clique minimal separators of size
 | [0001-A · Clique Minimal Separators of Bounded Size via Breadth-First Search](preprints/0001-A-clique-bfs/article.pdf) | $O(km+k^2n)$ for enumeration and maximal $k$-atoms | [Source and citation](preprints/0001-A-clique-bfs/README.md) |
 | [0001-B · Clique Decomposition Without a Supplied Clique Number](preprints/0001-B-adaptive/article.pdf) | $O(\omega m+\omega^2n)$ without knowing $\omega$ | [Source and citation](preprints/0001-B-adaptive/README.md) |
 
-**[C++17 library and CLI](implementations/0001/README.md)** · [Single header](implementations/0001/clique_bfs.hpp) · [Reproduce the computations](verification/0001/README.md) · [Japanese explanatory notes](translations/ja/README.md)
+**[Verified Lean reference solver](lean/0001-A/README.md)** · **[C++17 library and CLI](implementations/0001/README.md)** · [Single header](implementations/0001/clique_bfs.hpp) · [Reproduce the computations](verification/0001/README.md) · [Japanese explanatory notes](translations/ja/README.md)
 
 ## How to read this collection
 

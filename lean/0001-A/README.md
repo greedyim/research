@@ -2,6 +2,38 @@
 
 Formalization of the search and reduction in [0001-A, v0.3](../../preprints/0001-A-clique-bfs/article.pdf), with duplicate-free output and a bound on selected search and postprocessing events. [日本語](README.ja.md)
 
+## Verified reference program
+
+[Verified.lean](Verified.lean) adds two theorems to the original mathematical proof. `Release.executable` proves that [solve](Readout.lean) returns exactly the separators and atoms on any nonempty connected graph on Fin N, for every natural k including zero. Both lists are duplicate-free. Each set is listed in the graph's vertex order. `Release.oneCall` proves root selection, distance correctness, scratch restoration and the exact number of block and adjacency visits in the BFS passes.
+
+With Lean 4.37.0 on the path, run these commands in this directory.
+
+```sh
+lake build clique
+.lake/build/bin/clique < ../../verification/0001/example.txt
+lake env lean Examples.lean
+python3 check_cli.py
+```
+
+The two output lines for this example are
+
+```text
+[[1, 2, 4]]
+[[0, 1, 2, 3, 4], [1, 2, 4, 5]]
+```
+
+[Main.lean](Main.lean) reads n, m, k followed by m unordered pairs of zero-based vertex IDs. The CLI starts at 0, ignores repeated edges and rejects loops, invalid endpoints, empty graphs and disconnected inputs. The parser and printing code are outside the formal theorem. Run `python3 check_cli.py --full` to compare with exhaustive set and pair tests through five vertices for k from 0 through 3.
+
+### How this program works
+
+1. [Packing](Packing.lean) numbers blocks by their first active member and constructs adjacency and label tables by finite scans.
+2. [Chooser](Chooser.lean) uses a maximum label P. When an outside label exists and the size shortcut does not apply, an auxiliary BFS finds the nearest occurrence of P. [ChoiceProof](ChoiceProof.lean) handles entry at a nonrepresentative vertex.
+3. [Frontier](Frontier.lean) computes distances using an array and two successive layers. [WaveProof](WaveProof.lean) proves that a block enters the frontier only once, including with parallel edges. Each BFS visits q blocks and reads exactly the sum of adjacency-list lengths. A call makes one or two passes.
+4. [Reach](Reach.lean) and [Recursive](Recursive.lean) implement induced components, child states and recording. [Traversal](Traversal.lean) connects this recursion to the simultaneous coverage theorem.
+5. [Readout](Readout.lean) tests candidate separators by restoring one deleted vertex at a time. It reconstructs atoms by intersections with closed sides and an inclusion-maximality test. [ReadoutProof](ReadoutProof.lean) proves both directions for both lists against the independent cut formulation.
+
+This program is suitable for small examples. The finite scans, repeated reachability tests and intermediate intersections can cost much more than the paper's bound. No total time or space estimate for the executable follows from the separate ledger theorem.
+
 ## Main theorem
 
 Read [Challenge.lean](Challenge.lean), [Specification.lean](Specification.lean) and [the statement audit](AUDIT.md) first. [Solution.lean](Solution.lean) proves `CliqueCoverage.Release.certified`. It supplies the search layers, proves both output specifications for any complete layers, and bounds the event ledger. [Canonical.lean](Canonical.lean) connects arbitrary within-row order to the canonical encoding with at most (n−1)k(k−1)/2 insertion-sort comparisons across all surviving edges. For metadata see [formalization.yaml](formalization.yaml).
@@ -19,7 +51,7 @@ The first statement is equality of sets of separators. Repeated intersections de
 
 The list-level conclusion is about **lists**, including multiplicity. Start with [Ledger.lean](Ledger.lean), theorem `end_to_end`, and [Concrete.lean](Concrete.lean), theorem `numbered_exact`. The latter certifies a list of strictly increasing zero-based ID lists, with each separator present exactly once. The atom theorem concerns a duplicate-free list of vertex sets.
 
-## Latest extension
+## Mathematical event ledger
 
 Start with [ExtendedCost.lean](ExtendedCost.lean), theorem `CliqueCoverage.DAG.checked_reduction`. It uses the contraction table built by a left-to-right scan. It returns duplicate-free separator rows in canonical vertex order and a duplicate-free list of atoms. Its input is a complete family of mathematical search layers. The order of the records within a layer is arbitrary. See [RecordTest.lean](RecordTest.lean), theorem `buffer_log`, for equality of the list from the bounded buffer and the list used by the reduction.
 
@@ -55,13 +87,13 @@ The graph of unions uses vertex sets as semantic IDs. A one-part union reuses it
 
 ## Replay
 
-Use Lean 4.37.0 and the standard library. Run `lake build Solution` for the proof alone. On Linux with Bubblewrap installed and unprivileged user namespaces enabled, run
+Use Lean 4.37.0 and the standard library. Run `lake build Verified` for the proof alone. On Linux with Bubblewrap installed and unprivileged user namespaces enabled, run
 
 ```sh
 sh check.sh
 ```
 
-The script copies the sources to a clean directory and runs `lake comparator --paranoid`. The sole intentional `sorry` belongs to the challenge. The solution uses only `propext`, `Classical.choice` and `Quot.sound`. The local release run used the no-sandbox option on the project's own sources because its environment blocked network namespace setup. All six kernels accepted. The published script keeps sandboxing enabled.
+The script copies the sources to a clean directory and runs `lake comparator --paranoid`. The three deliberate placeholders are confined to Challenge.lean. The solution uses only `propext`, `Classical.choice` and `Quot.sound`. The local release run used the no-sandbox option on the project's own sources because its environment blocked network namespace setup. All six kernels accepted. The published script keeps sandboxing enabled.
 
 ## Proof map
 
@@ -125,7 +157,7 @@ The first two arguments are the vertex count and maximum row length. Use IDs bel
 
 ## Scope
 
-The model uses classical choice to define the search, vertex predicates to describe regions, and local BFS distance conditions. The complete search is not an executable program. The propagation, label buffer, first-hit table and final radix kernels can execute on concrete types. Ten guard checks exercise the propagation, buffer and radix routines.
+The model uses classical choice to define the search, vertex predicates to describe regions, and local BFS distance conditions. This classical model is distinct from the executable reference program above. The propagation, label buffer, first-hit table and final radix kernels can execute on concrete types. Ten guard checks exercise the propagation, buffer and radix routines.
 
 Insertion-sort comparisons are bounded separately. The extended ledger omits low-level allocation, table initialization, construction of canonical vertex lists, internal sorting of each boundary, and full loop and memory accounting. Word-RAM time and space, equivalence to C++ or Python, disconnected preprocessing and paper 0001-B remain open. The paper-to-model correspondence merits independent review. This Lean development was produced with ChatGPT assistance.
 

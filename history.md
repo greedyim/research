@@ -1,5 +1,9 @@
 # History
 
+## 22 December 2026 · Executable Lean solver for 0001-A
+
+The [reference program](lean/0001-A/README.md) now computes both outputs from a connected input. The new theorems prove exact output membership, absence of duplicates, and precise BFS visitation counts. The reference implementation uses finite scans and a different postprocessing algorithm. The asymptotic claim in v0.3 still concerns the fast algorithm in the paper.
+
 ## 22 December 2026 · 0001-A v0.3 · Lean verification
 
 [Paper A](preprints/0001-A-clique-bfs/article.pdf) adopts a smallest-region argument for atoms and a sibling argument for surviving separators. The [Lean development](lean/0001-A/README.md) verifies both connected-case outputs, a bound on selected operations and the comparison count for a boundary sorter. The word RAM claim is unchanged. Paper B and the C++ implementation are unchanged.
