@@ -65,6 +65,8 @@ for f in families:
                   p['checks']]
         if p['depends']:
             lines += ['', 'Depends on '+', '.join(f"[{x}](preprints/{papers[x]['folder']}/article.pdf)" for x in p['depends'])+'.']
+    if (ROOT / 'implementations' / i / 'README.md').exists():
+        lines += ['', f'[Implementation](implementations/{i}/README.md)']
     if (ROOT / 'verification' / i / 'README.md').exists():
         lines += ['', f'[Verification materials](verification/{i}/README.md)']
 md = ('\n'.join(lines)+'\n').encode('utf-8')

@@ -19,7 +19,7 @@ pdflatex -halt-on-error main.tex
 cp main.pdf ../../article.pdf
 ```
 
-[Main source](build/source/main.tex) · [Bibliography](build/source/references.bib) · [Verification](../../verification/0001/README.md) · [History](../../history.md)
+[Main source](build/source/main.tex) · [Bibliography](build/source/references.bib) · [C++17 implementation](../../implementations/0001/README.md) · [Verification](../../verification/0001/README.md) · [History](../../history.md)
 
 ## Citation
 

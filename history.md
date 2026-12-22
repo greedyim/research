@@ -1,5 +1,9 @@
 # History
 
+## 22 December 2026 · C++17 implementation of family 0001
+
+The [single-header library and CLI](implementations/0001/README.md) implement bounded and adaptive decomposition and expose the threshold test from paper B. Both algorithms were checked against the independent pair-based oracle on all eight-vertex isomorphism classes and on 1,000 further inputs. The manuscripts remain at v0.2.
+
 ## 22 December 2026 · v0.2 · First public version
 
 [Family 0001](CONTENTS.md#family-0001) is available in the [research repository](https://github.com/greedyim/research). Both English manuscripts use an anonymous 11-point article layout, separate section files and a BibTeX bibliography. Paper A includes four TikZ figures. The theorem numbers and cross-references have changed. The mathematical claims and verification data are unchanged.

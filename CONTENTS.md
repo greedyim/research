@@ -30,4 +30,6 @@ v0.2 · 2026-12-22 · Unrefereed · [Source and citation](preprints/0001-B-adapt
 
 Depends on [0001-A](preprints/0001-A-clique-bfs/article.pdf).
 
+[Implementation](implementations/0001/README.md)
+
 [Verification materials](verification/0001/README.md)

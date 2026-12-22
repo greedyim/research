@@ -2,6 +2,8 @@
 
 [Bounded search](../../preprints/0001-A-clique-bfs/article.pdf) · [Adaptive search](../../preprints/0001-B-adaptive/article.pdf) · [Japanese instructions](../../translations/ja/verification.md)
 
+[C++17 implementation and cross-checks](../../implementations/0001/README.md#reproduce-the-checks)
+
 Use Python 3.12 in this directory. These scripts use the standard library. Leave assertions enabled. The recursive reference implementation is intended for checking the algorithms. Large inputs can hit recursion or memory limits.
 
 ## Examples
