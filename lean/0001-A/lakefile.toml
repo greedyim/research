@@ -146,3 +146,21 @@ name = "RouteBound"
 
 [[lean_lib]]
 name = "SideIndex"
+
+[[lean_lib]]
+name = "Stamped"
+
+[[lean_lib]]
+name = "ForestProof"
+
+[[lean_lib]]
+name = "Refinement"
+
+[[lean_lib]]
+name = "LocalEdges"
+
+[[lean_lib]]
+name = "BlockCodes"
+
+[[lean_lib]]
+name = "ClassFlags"

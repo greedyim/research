@@ -70,7 +70,7 @@ theorem emitted (law : LevelLaw N) (conn : Connected G.edge (fun _ => True))
     ∃ xs ∈ candidates law k conn s, ∀ y, y ∈ xs ↔ S y := by
   obtain ⟨n,u,⟨le,j,m,rfl⟩,_,_,clean,eq,⟨z,sz⟩,sm⟩ := rec'
   letI := j.active
-  letI : DecidablePred (Boundary G j.state.R) := (outsideMask j.net j.state.R).read
+  letI : DecidablePred (Boundary G j.state.R) := (outsideMask j.state.R j.net).read
   let xs := G.vertices.filter fun x => decide (Boundary G j.state.R x)
   have mem (x) : x ∈ xs ↔ S x := by simp [xs,G.covers,eq]
   have len : xs.length ≤ k := by

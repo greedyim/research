@@ -60,4 +60,25 @@ def index := Desc.sweep (fun x : Fin 3 => x) (Desc.arcs testAdj)
 #guard index.atHeight[1][0] != index.atHeight[1][1]
 #guard index.atHeight[1][1] == index.atHeight[1][2]
 #guard index.atHeight[0][0] == index.atHeight[0][2]
+
+def tree := Stamp.build (fun x : Fin 3 => x) (Desc.arcs testAdj)
+#guard tree.checks == 6 && tree.merges == 2
+#guard Stamp.root tree.forest 1 0 != Stamp.root tree.forest 1 1
+#guard Stamp.root tree.forest 1 1 == Stamp.root tree.forest 1 2
+#guard Stamp.root tree.forest 0 0 == Stamp.root tree.forest 0 2
+#guard Stamp.root tree.forest 2 1 != Stamp.root tree.forest 2 2
+
+-- At equal weights the first root becomes a child. The chain from 0
+-- attains the depth bound, even when all links share one timestamp.
+def balanced := Stamp.run 5 [(0,1),(2,3),(4,5),(6,7),(1,3),(5,7),(3,7)] (Stamp.start 8)
+#guard Stamp.lookup balanced.forest 5 0 == (7,4)
+#guard Stamp.lookup balanced.forest 6 0 == (0,1)
+#guard Stamp.steps 8 == 4
+#guard (Stamp.build (fun x : Fin 0 => x) []).checks == 0
+#guard (Stamp.build (fun x : Fin 1 => x) [(0,0)]).probes == 2
+
+-- Keep both boundary directions whose source is active.
+def localRows := selectRows (fun x : Fin 5 => x = 2 ∨ x = 3) (sources (path 5))
+#guard localRows.rows == [(2,1),(2,3),(3,2),(3,4)]
+#guard (localProject (fun x : Fin 5 => x = 2 ∨ x = 3) id localRows).visits == 4
 end Example

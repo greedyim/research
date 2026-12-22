@@ -4,7 +4,7 @@ Formalization of the search and reduction in [0001-A, v0.3](../../preprints/0001
 
 ## Verified reference program
 
-[Verified.lean](Verified.lean) adds three theorems to the original mathematical proof. `Release.executable` proves that [solve](Readout.lean) returns exactly the separators and atoms on any nonempty connected graph on Fin N, for every natural k including zero. Both lists are duplicate-free. Each set is listed in the graph's vertex order. `Release.oneCall` proves root selection, distance correctness, scratch restoration and the exact number of block and adjacency visits in the BFS passes.
+[Verified.lean](Verified.lean) adds four theorems to the original mathematical proof. `Release.executable` proves that [solve](Readout.lean) returns exactly the separators and atoms on any nonempty connected graph on Fin N, for every natural k including zero. Both lists are duplicate-free. Each set is listed in the graph's vertex order. `Release.oneCall` proves root selection, distance correctness, scratch restoration and the exact number of block and adjacency visits in the BFS passes.
 
 With Lean 4.37.0 on the path, run these commands in this directory.
 
@@ -26,15 +26,15 @@ The two output lines for this example are
 
 ### How this program works
 
-1. [Packing](Packing.lean) numbers blocks by their first active member and constructs adjacency and label tables by [routing directed records](Routing.lean) to quotient edges or boundary lists.
+1. [Packing](Packing.lean) numbers blocks by their first active member and constructs adjacency and label tables by [routing directed records from active sources](LocalEdges.lean) to quotient edges or boundary lists.
 2. [Chooser](Chooser.lean) uses a maximum label P. When an outside label exists and the size shortcut does not apply, an auxiliary BFS finds the nearest occurrence of P. [ChoiceProof](ChoiceProof.lean) handles entry at a nonrepresentative vertex.
 3. [Frontier](Frontier.lean) computes distances using an array and two successive layers. [WaveProof](WaveProof.lean) proves that a block enters the frontier only once, including with parallel edges. Each BFS visits q blocks and reads exactly the sum of adjacency-list lengths. A call makes one or two passes.
-4. [Descending](Descending.lean) sweeps quotient edges once in decreasing threshold order after bucketing. [ZoneIndex](ZoneIndex.lean) proves that the saved partitions answer the component queries used by [Recursive](Recursive.lean). [Traversal](Traversal.lean) connects this recursion to the simultaneous coverage theorem.
+4. [Stamped](Stamped.lean) records one threshold on each parent link in a weighted union forest. [Refinement](Refinement.lean) proves agreement with every snapshot of the earlier sweep. [ZoneIndex](ZoneIndex.lean) transfers the answers to the original graph. [BlockCodes](BlockCodes.lean) stores one number per vertex in each child. [ClassFlags](ClassFlags.lean) justifies sharing a forbidden decision across the class. [Traversal](Traversal.lean) connects this recursion to the simultaneous coverage theorem.
 5. [SideIndex](SideIndex.lean) computes a component partition for each tested deletion. [Readout](Readout.lean) checks for two full components and reuses the partition when dividing pieces into atoms. [ReadoutProof](ReadoutProof.lean) proves both directions for both lists against the cut formulation.
 
-[Release.scanBudget](Verified.lean) proves the snapshot equivalence and bounds selected operations in one call by 4M + q(q+1) for M directed input records and q blocks. See [the derivation and reproducible measurements](SWEEP.md). Run `python3 check_cli.py --full --sample` for 3,332 connected test cases including 240 seeded cases with 6 to 10 vertices and repeated input edges.
+[Release.forestBudget](Verified.lean) proves the threshold equivalence and a logarithmic bound on node inspections per lookup. The projected list length is the degree sum of the active vertices. The previous `scanBudget` theorem remains available for the snapshot specification. See [the accounting and measurements](SWEEP.md). Neither the per-call estimate nor the separate paper ledger bounds total time or space for this executable.
 
-The reference implementation targets small examples. Each job scans the whole network and successful merges relabel a vector. The per-call accounting and the separate paper ledger leave the executable's total time and space open.
+Run `python3 check_cli.py --full --sample --families` for 3,332 definition-based cases, five malformed or unsupported inputs and six larger path and fan cases through order 128.
 
 ## Main theorem
 
@@ -95,7 +95,7 @@ Use Lean 4.37.0 and the standard library. Run `lake build Verified` for the proo
 sh check.sh
 ```
 
-The script copies the sources to a clean directory and runs `lake comparator --paranoid`. The four deliberate placeholders are confined to Challenge.lean. The solution uses only `propext`, `Classical.choice` and `Quot.sound`. The local release run used the no-sandbox option on the project's own sources because its environment blocked network namespace setup. All six kernels accepted. The published script keeps sandboxing enabled.
+The script copies the sources to a clean directory and runs `lake comparator --paranoid`. The five deliberate placeholders are confined to Challenge.lean. The solution uses only `propext`, `Classical.choice` and `Quot.sound`. The local release run used the no-sandbox option on the project's own sources because its environment blocked network namespace setup. All six kernels accepted. The published script keeps sandboxing enabled.
 
 ## Proof map
 

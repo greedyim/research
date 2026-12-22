@@ -1,4 +1,4 @@
-"""Compare two Lean CLI binaries on small graphs with a definition-based oracle."""
+"""Compare two Lean CLI binaries with an exhaustive or explicit family oracle."""
 import argparse
 import json
 import statistics
@@ -10,8 +10,8 @@ from pathlib import Path
 from check_cli import PROGRAM, reference
 
 
-def cases():
-    for n in (7, 9):
+def cases(families):
+    for n in ((32, 64, 128) if families else (7, 9)):
         path = [(i, i + 1) for i in range(n - 1)]
         yield "path", n, path
         yield "fan", n, path + [(0, i) for i in range(2, n)]
@@ -40,12 +40,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("current", type=Path, nargs="?", default=PROGRAM)
+    parser.add_argument("--families", action="store_true",
+                        help="check paths and fans through order 128 by exact formulas")
     args = parser.parse_args()
     print("graph n k baseline_s current_s")
-    for name, n, edges in cases():
+    for name, n, edges in cases(args.families):
         k = 2
         data = f"{n} {len(edges)} {k}\n" + "".join(f"{x} {y}\n" for x, y in edges)
-        expected = reference(frozenset(range(n)), set(edges) | {(y, x) for x, y in edges}, k)
+        if args.families:
+            offset = int(name == "fan")
+            hub = {0} if offset else set()
+            expected = ({frozenset(hub | {x}) for x in range(offset + 1, n - 1)},
+                        {frozenset(hub | {x, x + 1}) for x in range(offset, n - 1)})
+        else:
+            expected = reference(frozenset(range(n)), set(edges) | {(y, x) for x, y in edges}, k)
         times = [[], []]
         for order in ((0, 1), (1, 0), (0, 1)):
             for i in order:

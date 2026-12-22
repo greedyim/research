@@ -1,5 +1,9 @@
 # History
 
+## 23 December 2026 · Weighted union forest for 0001-A
+
+The [Lean solver](lean/0001-A/SWEEP.md) shares one forest across all threshold queries, projects only edges with active sources and caches decisions by block. The fifth checked target proves the graph-level equivalence, logarithmic lookup bound and per-call accounting. The paper and the C++ and Python solvers are unchanged.
+
 ## 23 December 2026 · Descending sweep for 0001-A
 
 The [Lean solver](lean/0001-A/SWEEP.md) now shares threshold partitions across child queries and reuses deletion components for both outputs. The fourth checked target proves snapshot correctness and a per-call bound on selected operations. The paper and its word RAM claim are unchanged.

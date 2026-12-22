@@ -1,4 +1,4 @@
-import Routing
+import LocalEdges
 import WaveProof
 namespace CliqueCoverage.Engine
 set_option autoImplicit false
@@ -54,6 +54,15 @@ theorem project_bound (net : Network G) :
     p.visits = net.rows.length ∧
     slots p.adj (List.finRange q) + load p.boundary ≤ net.rows.length := by
   refine ⟨(projected R id net).2.2,?_⟩
+  have le := route_bound R id net.rows (emptyStream N q)
+  simp only [emptyStream,load_empty,Nat.zero_add] at le
+  exact le
+
+theorem local_bound (net : Local G R) :
+    let p := localProject R id net
+    p.visits = net.rows.length ∧
+    slots p.adj (List.finRange q) + load p.boundary ≤ net.rows.length := by
+  refine ⟨(localSpec R id net).2.2,?_⟩
   have le := route_bound R id net.rows (emptyStream N q)
   simp only [emptyStream,load_empty,Nat.zero_add] at le
   exact le

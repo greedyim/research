@@ -1,5 +1,5 @@
 import Routing
-import PartitionProof
+import Refinement
 import Chooser
 namespace CliqueCoverage.Engine
 open Desc
@@ -55,7 +55,8 @@ theorem side_ids (net : Network G) (xs : Row N) (m : Vector Bool N)
 @[noinline] def view (net : Network G) (xs : Row N) : View G :=
   let m := paint true xs (Vector.replicate N false)
   let ok : ∀ x : Fin N, m[x.val] = true ↔ x ∈ xs := by intro x; simp [m,painted]
-  ⟨xs,m,(batch (induced net m) (fresh N)).ids,ok,side_ids net xs m ok⟩
+  ⟨xs,m,Stamp.colors (induced net m),ok,fun x y nx ny =>
+    (Stamp.color_iff _ x y).trans (side_ids net xs m ok x y nx ny)⟩
 
 def View.live (v : View G) (x : Fin N) := !v.removed[x.val]
 def View.color (v : View G) (x : Fin N) := v.ids[x.val]

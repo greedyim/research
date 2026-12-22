@@ -1,4 +1,4 @@
-import SweepProof
+import Refinement
 import Bounds
 
 namespace CliqueCoverage.Engine.Desc
@@ -82,20 +82,38 @@ theorem zone_iff (b : Layout G t a) (f : ∃ r, BFS G t r d) (j : Fin q) (x y : 
   · rintro ⟨hx,hy,e⟩
     exact ⟨hx,((to_rep b f hx).append (sound _ _ e)).append (to_rep b f hy).back⟩
 
+theorem forest_iff (b : Layout G t a) (f : ∃ r, BFS G t r d) (j : Fin q) (x y : V) :
+    let z := Stamp.build (heights b d f) (arcs a)
+    zone G t d j.val x y ↔ high t d j.val x ∧ high t d j.val y ∧
+      Stamp.root z.forest j.val (b.id x) = Stamp.root z.forest j.val (b.id y) := by
+  rw [zone_iff b f j,Stamp.threshold]
+
 structure Zones (G : Graph V) (t : State V) (d : V → Nat) where
-  lookup : ∀ i x, DecidablePred (zone G t d i x)
+  width : Nat
+  keyOf : Nat → V → Nat
+  small : ∀ i x, keyOf i x < width
+  spec : ∀ i x y, zone G t d i x y ↔
+    high t d i x ∧ high t d i y ∧ keyOf i x = keyOf i y
+
+@[instance_reducible] def Zones.lookup [DecidablePred t.R] (z : Zones G t d)
+    (i : Nat) (x : V) : DecidablePred (zone G t d i x) :=
+  letI : DecidablePred (high t d i) := fun _ => by unfold high; infer_instance
+  fun y => decidable_of_iff (high t d i x ∧ high t d i y ∧ z.keyOf i x = z.keyOf i y)
+    (z.spec i x y).symm
 
 -- Materialize one index for the entire call. In particular neither a
 -- new seed nor a new recursive child triggers another sweep here.
-@[noinline] def build [DecidablePred t.R] (b : Layout G t a) (d : V → Nat)
+@[noinline] def build (b : Layout G t a) (d : V → Nat)
     (f : ∃ r, BFS G t r d) : Zones G t d :=
-  let index := sweep (heights b d f) (arcs a)
-  ⟨fun i x y => if lt : i < q then
-    let j : Fin q := ⟨i,lt⟩
-    letI : DecidablePred (high t d i) := fun _ => by unfold high; infer_instance
-    letI : Decidable (together index j (b.id x) (b.id y)) := by unfold together; infer_instance
-    decidable_of_iff (high t d i x ∧ high t d i y ∧ together index j (b.id x) (b.id y))
-      (zone_iff b f j x y).symm
-    else isFalse (fun h => lt (Nat.lt_of_le_of_lt h.1.2
-      (by obtain ⟨_,g⟩ := f; exact diameter b g _ h.1.1)))⟩
+  let index := Stamp.build (heights b d f) (arcs a)
+  ⟨q,fun i x => (Stamp.root index.forest i (b.id x)).val,
+    fun _ _ => Fin.isLt _,by
+    intro i x y
+    by_cases lt : i < q
+    · exact (forest_iff b f ⟨i,lt⟩ x y).trans
+        (and_congr_right fun _ => and_congr_right fun _ => Fin.ext_iff)
+    · have no : ¬ high t d i x := fun hx =>
+        lt (Nat.lt_of_le_of_lt hx.2 (by obtain ⟨_,g⟩ := f; exact diameter b g _ hx.1))
+      exact iff_of_false (fun h => no h.1) (fun h => no h.1)⟩
+
 end CliqueCoverage.Engine.Desc

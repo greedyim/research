@@ -1,8 +1,8 @@
 import Reach
 import Chooser
-import Routing
+import LocalEdges
 
-/- Number the active blocks and project one shared directed edge list.
+/- Number the active blocks and project the active sources.
    Internal records keep multiplicity. External endpoints form set labels. -/
 namespace CliqueCoverage.Engine
 set_option autoImplicit false
@@ -111,16 +111,16 @@ theorem num_same (v : Valid G t) (s : Fin N) (rs : t.R s) (x y : Fin N) (rx : t.
   ⟨pool.get⟩
 
 def layout (v : Valid G t) (s : Fin N) (rs : t.R s)
-    (net : Network G) (id : Fin N → Fin (leaders t).length)
+    (net : Local G t.R) (id : Fin N → Fin (leaders t).length)
     (ids : ∀ x, id x = number v s rs x) :
-    Layout G t (project t.R id net).adj where
+    Layout G t (localProject t.R id net).adj where
   id := id
   rep := (representatives (leaders t)).read
   inside i := ((mem_leaders _).mp (List.get_mem (leaders t) i)).1
   sectionID i := (ids _).trans (back v s rs i)
   same x y rx ry := by rw [ids,ids]; exact num_same v s rs x y rx ry
-  visible x y rx ry e ne := ((projected t.R id net).1 _ _).mpr ⟨ne,x,y,rx,ry,rfl,rfl,e⟩
-  sound i j m := (((projected t.R id net).1 i j).mp m).2
+  visible x y rx ry e ne := ((localSpec t.R id net).1 _ _).mpr ⟨ne,x,y,rx,ry,rfl,rfl,e⟩
+  sound i j m := (((localSpec t.R id net).1 i j).mp m).2
 
 variable {q : Nat} {a : Adj q}
 
@@ -137,8 +137,8 @@ def makeLabels (b : Layout G t a) (ls : Vector (List (Fin N)) q) : Labels N q :=
   Vector.ofFn fun i => if t.bad (b.rep i) then none else some (external ls[i.val])
 
 omit [DecidableRel t.same] in
-theorem make_exact (b : Layout G t a) (net : Network G) :
-    Encodes b (makeLabels b (project t.R b.id net).boundary) := by
+theorem make_exact (b : Layout G t a) (net : Local G t.R) :
+    Encodes b (makeLabels b (localProject t.R b.id net).boundary) := by
   constructor
   · intro i; simp [makeLabels]
   · intro i
@@ -150,18 +150,18 @@ theorem make_exact (b : Layout G t a) (net : Network G) :
     simp only [row,makeLabels,Vector.getElem_ofFn,Fin.eta] at good ⊢
     split
     · rename_i bad; simp [bad] at good
-    · rw [Option.getD_some,mem_external,(projected t.R b.id net).2.1]
+    · rw [Option.getD_some,mem_external,(localSpec t.R b.id net).2.1]
       constructor
       · rintro ⟨out,z,rz,eq,e⟩
         exact ⟨out,z,rz,(b.same x z rx rz).mpr eq.symm,e⟩
       · rintro ⟨out,z,rz,same,e⟩
         exact ⟨out,z,rz,((b.same x z rx rz).mp same).symm,e⟩
 
-@[noinline] def assemble (v : Valid G t) (s : Fin N) (rs : t.R s) (net : Network G) : Frame G t :=
+@[noinline] def assemble (v : Valid G t) (s : Fin N) (rs : t.R s) (net : Local G t.R) : Frame G t :=
   let pool := leaders t
   let table := Vector.ofFn (rankIn pool rfl v s rs)
   let id := fun x : Fin N => table[x.val]
-  let p := project t.R id net
+  let p := localProject t.R id net
   let b := layout v s rs net id (by intro x; simp [id,table,pool,number])
   ⟨_,p.adj,b,makeLabels b p.boundary,make_exact b net,b.id s⟩
 

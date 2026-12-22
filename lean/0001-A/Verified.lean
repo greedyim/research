@@ -55,7 +55,41 @@ theorem scanBudget {N q : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
   unfold d o p at cs mul
   omega
 
+theorem forestBudget {N q : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
+    [DecidablePred t.R] (net : Local G t.R) (id : Fin N → Fin q)
+    {b : Layout G t (localProject t.R id net).adj} {l : Labels N q}
+    (enc : Encodes b l) (v : Valid G t) (k : Nat) (seed : Fin q) :
+    let p := localProject t.R id net
+    let o := decideCall k p.adj l seed (Vector.replicate N false)
+    let d := fun x => distance o.wave (b.id x)
+    ∃ f : ∃ r, BFS G t r d,
+      let z := Stamp.build (Desc.heights b d f) (Desc.arcs p.adj)
+      let L := slots p.adj (List.finRange q)
+      (∀ (j : Fin q) (x y : Fin N), zone G t d j.val x y ↔
+        high t d j.val x ∧ high t d j.val y ∧
+        Stamp.root z.forest j.val (b.id x) = Stamp.root z.forest j.val (b.id y)) ∧
+      (∀ (j : Nat) (x : Fin q), 0 < (Stamp.lookup z.forest j x).2 ∧
+        (Stamp.lookup z.forest j x).2 ≤ q.log2 + 1) ∧
+      p.visits = volumeAt t.R G ∧ z.checks = L ∧ z.merges ≤ q-1 ∧
+      z.probes ≤ L * (2 * (q.log2+1)) ∧
+      p.visits + o.visits + z.checks + z.probes + 6*z.merges ≤
+        4*volumeAt t.R G + 8*q + L * (2 * (q.log2+1)) := by
+  let p := localProject t.R id net
+  let o := decideCall k p.adj l seed (Vector.replicate N false)
+  let d := fun x => distance o.wave (b.id x)
+  obtain ⟨⟨r,_,_,bf⟩,_,_,w⟩ := decision enc v k seed
+  let f : ∃ r, BFS G t r d := ⟨r,bf⟩
+  obtain ⟨cp,le⟩ := local_bound t.R id net
+  rw [net.len] at cp le
+  obtain ⟨cs,m,work,query⟩ := Stamp.budget (Desc.heights b d f) (Desc.arcs p.adj)
+  rw [Desc.length_arcs] at cs work
+  refine ⟨f,Desc.forest_iff b f,query,cp,cs,m,work,?_⟩
+  unfold d o p at cs m work
+  unfold Stamp.steps at work
+  omega
+
 end CliqueCoverage.Release
 #print axioms CliqueCoverage.Release.executable
 #print axioms CliqueCoverage.Release.oneCall
 #print axioms CliqueCoverage.Release.scanBudget
+#print axioms CliqueCoverage.Release.forestBudget
