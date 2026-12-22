@@ -1,3 +1,4 @@
+import SearchCost
 import Traversal
 import Readout
 
@@ -81,4 +82,20 @@ def balanced := Stamp.run 5 [(0,1),(2,3),(4,5),(6,7),(1,3),(5,7),(3,7)] (Stamp.s
 def localRows := selectRows (fun x : Fin 5 => x = 2 ∨ x = 3) (sources (path 5))
 #guard localRows.rows == [(2,1),(2,3),(3,2),(3,4)]
 #guard (localProject (fun x : Fin 5 => x = 2 ∨ x = 3) id localRows).visits == 4
+
+-- The initial seed is the endpoint. Its children's local lists grow
+-- quadratically even though their quotient slots grow only linearly.
+open CliqueCoverage.Engine.Cost
+def firstLayer (n : Nat) (s : Fin n) :=
+  let js := jobs (G := path n) (levelLaw n) 2 (connected n) s 1
+  (js.length, sumOn js localSize, sumOn js lengthQ, sumOn js extra, sumOn js misses)
+
+#guard firstLayer 1 0 == (0,0,0,0,0)
+#guard firstLayer 5 0 == (4,16,6,3,7)
+#guard firstLayer 9 0 == (8,64,14,7,15)
+#guard firstLayer 9 4 == (8,32,12,6,14)
+#guard (Engine.Cost.calls (G := path 5) (levelLaw 5) 0 (connected 5) 0).isEmpty
+#guard (jobs (G := path 5) (levelLaw 5) 8 (connected 5) 0 5).isEmpty
+#guard sumOn (Engine.Cost.calls (G := path 5) (levelLaw 5) 2 (connected 5) 0)
+    (core (levelLaw 5) 2) ≤ 2 * (10*5 + 8*(3+2*(Nat.log2 5+1)))
 end Example

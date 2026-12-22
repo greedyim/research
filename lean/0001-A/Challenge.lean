@@ -1,3 +1,4 @@
+import SearchCost
 import Model
 import Readout
 import Specification
@@ -79,6 +80,53 @@ theorem forestBudget {N q : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
       z.probes ≤ L * (2 * (q.log2+1)) ∧
       p.visits + o.visits + z.checks + z.probes + 6*z.merges ≤
         4*volumeAt t.R G + 8*q + L * (2 * (q.log2+1)) := by
+  sorry
+
+open Engine.Cost in
+theorem searchBudget {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (conn : Connected G.edge (fun _ => True)) (s : Fin N) :
+    let M := inputSize G
+    let K := min k N
+    let active := Engine.Cost.calls law k conn s
+    let inspected := expanded law k (k+1) [start conn s]
+    candidates law k conn s = inspected.filterMap (candidate k) ∧
+    (∀ n, let js := jobs law k conn s n
+          (0 < n → js.length ≤ N-1) ∧ sumOn js extra ≤ N-1 ∧
+          sumOn js lengthQ ≤ M ∧ (N ≤ n → js = [])) ∧
+    sumOn active lengthQ ≤ K*M ∧
+    sumOn active (core law k) ≤ K * (10*N + M * (3 + 2*(N.log2+1))) ∧
+    sumOn inspected localSize ≤ M + min k (N-1) * ((N-1)*M) := by
+  sorry
+
+open Engine.Cost in
+theorem rowMultiplicity {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (p : Job G) :
+    let children := spawn law k p
+    (∀ x, children.countP (owns x) = if owns x p then dist k p x else 0) ∧
+    sumOn children localSize =
+      sumOn (allRows p.table) (fun e => if owns e.1 p then dist k p e.1 else 0) ∧
+    ∀ x, p.state.R x → dist k p x * dist k p x ≤ sumOn children localSize := by
+  sorry
+
+open Engine.Cost in
+theorem pathBudget {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (_pos : 0 < k)
+    (conn : Connected G.edge (fun _ => True)) (s : Fin N)
+    (path : ∀ x y : Fin N, G.edge x y → x.val ≤ y.val + 1) :
+    let volume := sumOn (jobs law k conn s 1) localSize
+    (N-1)*(N-1) ≤ 4*volume ∧ volume ≤ (N-1)*(2*N) := by
+  sorry
+
+open Engine.Cost in
+theorem maskBudget {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (conn : Connected G.edge (fun _ => True)) (s : Fin N) :
+    let M := inputSize G
+    let inspected := expanded law k (k+1) [start conn s]
+    (∀ (p : Job G) (P : PredV (Fin N)) [DecidablePred P],
+      (∀ xs m, (history p P xs m).1 = fill p.codes P xs m) ∧
+      (history p P (members p) ∅).2.length ≤ arity p) ∧
+    sumOn inspected rowCharge ≤ min (k+1) N * (5*N*M) ∧
+    sumOn (Engine.Cost.calls law k conn s) (contactCharge law k) ≤ min k N * ((N-1)*M) := by
   sorry
 
 end CliqueCoverage.Release

@@ -1,3 +1,5 @@
+import RowMultiplicity
+import MaskBudget
 import RouteBound
 import ReadoutProof
 open CliqueCoverage.Engine
@@ -88,8 +90,67 @@ theorem forestBudget {N q : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
   unfold Stamp.steps at work
   omega
 
+open Engine.Cost in
+theorem searchBudget {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (conn : Connected G.edge (fun _ => True)) (s : Fin N) :
+    let M := inputSize G
+    let K := min k N
+    let active := Engine.Cost.calls law k conn s
+    let inspected := expanded law k (k+1) [start conn s]
+    candidates law k conn s = inspected.filterMap (candidate k) ∧
+    (∀ n, let js := jobs law k conn s n
+          (0 < n → js.length ≤ N-1) ∧ sumOn js extra ≤ N-1 ∧
+          sumOn js lengthQ ≤ M ∧ (N ≤ n → js = [])) ∧
+    sumOn active lengthQ ≤ K*M ∧
+    sumOn active (core law k) ≤ K * (10*N + M * (3 + 2*(N.log2+1))) ∧
+    sumOn inspected localSize ≤ M + min k (N-1) * ((N-1)*M) := by
+  refine ⟨candidate_schedule law k k [start conn s],?_,
+    limit law k conn s lengthQ _ (layer_edges law k conn s) k,
+    limit law k conn s (core law k) _ (layer_core law k conn s) k,
+    total_rows law k conn s k⟩
+  intro n
+  obtain ⟨_,e,c⟩ := layer_jobs law k conn s n
+  exact ⟨c,e,layer_edges law k conn s n,no_jobs law k conn s n⟩
+
+open Engine.Cost in
+theorem rowMultiplicity {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (p : Job G) :
+    let children := spawn law k p
+    (∀ x, children.countP (owns x) = if owns x p then dist k p x else 0) ∧
+    sumOn children localSize =
+      sumOn (allRows p.table) (fun e => if owns e.1 p then dist k p e.1 else 0) ∧
+    ∀ x, p.state.R x → dist k p x * dist k p x ≤ sumOn children localSize := by
+  exact ⟨copies law k p,duplication law k p,child_lower law k p⟩
+
+open Engine.Cost in
+theorem pathBudget {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (_pos : 0 < k)
+    (conn : Connected G.edge (fun _ => True)) (s : Fin N)
+    (path : ∀ x y : Fin N, G.edge x y → x.val ≤ y.val + 1) :
+    let volume := sumOn (jobs law k conn s 1) localSize
+    (N-1)*(N-1) ≤ 4*volume ∧ volume ≤ (N-1)*(2*N) := by
+  exact ⟨path_load law k conn s path,path_upper law k conn s path⟩
+
+open Engine.Cost in
+theorem maskBudget {N : Nat} {G : Graph (Fin N)} [DecidableRel G.edge]
+    (law : LevelLaw N) (k : Nat) (conn : Connected G.edge (fun _ => True)) (s : Fin N) :
+    let M := inputSize G
+    let inspected := expanded law k (k+1) [start conn s]
+    (∀ (p : Job G) (P : PredV (Fin N)) [DecidablePred P],
+      (∀ xs m, (history p P xs m).1 = fill p.codes P xs m) ∧
+      (history p P (members p) ∅).2.length ≤ arity p) ∧
+    sumOn inspected rowCharge ≤ min (k+1) N * (5*N*M) ∧
+    sumOn (Engine.Cost.calls law k conn s) (contactCharge law k) ≤ min k N * ((N-1)*M) := by
+  exact ⟨fun p P _ => ⟨replay p P,evaluation_bound p P⟩,
+    limit law k conn s rowCharge _ (fun n => (layer_charges law k conn s n).1) (k+1),
+    limit law k conn s (contactCharge law k) _ (fun n => (layer_charges law k conn s n).2) k⟩
+
 end CliqueCoverage.Release
 #print axioms CliqueCoverage.Release.executable
 #print axioms CliqueCoverage.Release.oneCall
 #print axioms CliqueCoverage.Release.scanBudget
 #print axioms CliqueCoverage.Release.forestBudget
+#print axioms CliqueCoverage.Release.searchBudget
+#print axioms CliqueCoverage.Release.rowMultiplicity
+#print axioms CliqueCoverage.Release.pathBudget
+#print axioms CliqueCoverage.Release.maskBudget

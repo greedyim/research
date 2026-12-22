@@ -16,7 +16,7 @@ classification:
   arxiv: ["cs.DS", "math.CO"]
   msc2020: ["05C85"]
 status:
-  scope: "Connected inputs. Executable reference solver, exact BFS visits, threshold partitions, logarithmic forest lookups and a local per-call scan bound, both duplicate-free outputs, layer existence, event bounds and boundary sorting comparisons."
+  scope: "Connected inputs. Executable reference solver, exact BFS visits, threshold partitions, logarithmic forest lookups and aggregate recursion counters, exact source multiplicities, a quadratic path lower bound, mask scan allowances, both duplicate-free outputs, layer existence, event bounds and boundary sorting comparisons."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -37,6 +37,26 @@ status:
       axioms: ["propext", "Quot.sound", "Classical.choice"]
       comparator_config: comparator.json
     - declaration: CliqueCoverage.Release.forestBudget
+      file: Verified.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: CliqueCoverage.Release.searchBudget
+      file: Verified.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: CliqueCoverage.Release.rowMultiplicity
+      file: Verified.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: CliqueCoverage.Release.pathBudget
+      file: Verified.lean
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: comparator.json
+    - declaration: CliqueCoverage.Release.maskBudget
       file: Verified.lean
       sorry_count: 0
       axioms: ["propext", "Quot.sound", "Classical.choice"]

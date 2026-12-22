@@ -1,6 +1,20 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Verified",
-  "theorem_names": ["CliqueCoverage.Release.certified", "CliqueCoverage.Release.executable", "CliqueCoverage.Release.oneCall", "CliqueCoverage.Release.scanBudget", "CliqueCoverage.Release.forestBudget"],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+  "theorem_names": [
+    "CliqueCoverage.Release.certified",
+    "CliqueCoverage.Release.executable",
+    "CliqueCoverage.Release.oneCall",
+    "CliqueCoverage.Release.scanBudget",
+    "CliqueCoverage.Release.forestBudget",
+    "CliqueCoverage.Release.searchBudget",
+    "CliqueCoverage.Release.rowMultiplicity",
+    "CliqueCoverage.Release.pathBudget",
+    "CliqueCoverage.Release.maskBudget"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
 }

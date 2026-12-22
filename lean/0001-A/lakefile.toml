@@ -164,3 +164,21 @@ name = "BlockCodes"
 
 [[lean_lib]]
 name = "ClassFlags"
+
+[[lean_lib]]
+name = "JobBudget"
+
+[[lean_lib]]
+name = "EdgeBudget"
+
+[[lean_lib]]
+name = "SearchCost"
+
+[[lean_lib]]
+name = "SearchBound"
+
+[[lean_lib]]
+name = "RowMultiplicity"
+
+[[lean_lib]]
+name = "MaskBudget"

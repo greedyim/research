@@ -44,7 +44,7 @@ $$
 
 The earlier [Release.scanBudget](Verified.lean) still verifies the separate full-network snapshot version, whose merge charge was qU. With a linear number of local records and quotient slots the new bound is O(q log(q+1)). On dense inputs, charging the worst-case lookup depth for every slot can give a larger upper bound than the earlier estimate.
 
-The bound excludes building the source table, scanning vertices to select sources, bucket construction, later queries, masks, child assembly, label processing, output and allocation. Each later single-root query has its own D bound. The number of these queries and all other costs across recursion remain open. A vector update in this accounting is a logical update. No assertion about compiler-level copying is required.
+The bound excludes building the source table, scanning vertices to select sources, bucket construction, later queries, masks, child assembly, label processing, output and allocation. Each later single-root query has its own D bound. [The recursion analysis](COMPLEXITY.md) bounds aggregate BFS and forest construction counters, local list lengths and mask scan allowances. The total number of later queries remains outside that analysis. A vector update in this accounting is a logical update. No assertion about compiler-level copying is required.
 
 ## Child classes and forbidden labels
 

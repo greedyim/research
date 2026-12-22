@@ -1,5 +1,9 @@
 # History
 
+## 23 December 2026 · Aggregate costs and a path lower bound for 0001-A
+
+Four further [Lean results](lean/0001-A/COMPLEXITY.md) cover the recursive schedule, repeated local lists, paths and mask scans. Quotient slots sum to at most twice the input edge count per depth. A source occurs in exactly as many children as its BFS distance, forcing quadratic list volume on paths. The implementation, paper and word RAM claim are unchanged.
+
 ## 23 December 2026 · Weighted union forest for 0001-A
 
 The [Lean solver](lean/0001-A/SWEEP.md) shares one forest across all threshold queries, projects only edges with active sources and caches decisions by block. The fifth checked target proves the graph-level equivalence, logarithmic lookup bound and per-call accounting. The paper and the C++ and Python solvers are unchanged.
