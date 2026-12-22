@@ -1,3 +1,4 @@
+import RouteBound
 import ReadoutProof
 open CliqueCoverage.Engine
 namespace CliqueCoverage.Release
@@ -22,6 +23,39 @@ theorem oneCall {N q : Nat} {G : Graph (Fin N)} {t : State (Fin N)} {a : Adj q}
       o.visits = 2 * (q + slots a (List.finRange q))) := by
   exact decision h v k seed
 
+theorem scanBudget {N q : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
+    [DecidablePred t.R] (net : Network G) (id : Fin N → Fin q)
+    {b : Layout G t (project t.R id net).adj} {l : Labels N q}
+    (enc : Encodes b l) (v : Valid G t) (k : Nat) (seed : Fin q) :
+    let p := project t.R id net
+    let o := decideCall k p.adj l seed (Vector.replicate N false)
+    let d := fun x => distance o.wave (b.id x)
+    ∃ f : ∃ r, BFS G t r d,
+      let index := Desc.sweep (Desc.heights b d f) (Desc.arcs p.adj)
+      let z := index.last
+      (∀ (j : Fin q) (x y : Fin N), zone G t d j.val x y ↔
+        high t d j.val x ∧ high t d j.val y ∧ Desc.together index j (b.id x) (b.id y)) ∧
+      p.visits = net.rows.length ∧ z.checks = slots p.adj (List.finRange q) ∧
+      z.merges ≤ q-1 ∧
+      p.visits + o.visits + z.checks + q*z.merges ≤ 4*net.rows.length + q*(q+1) := by
+  let p := project t.R id net
+  let o := decideCall k p.adj l seed (Vector.replicate N false)
+  let d := fun x => distance o.wave (b.id x)
+  obtain ⟨⟨r,_,_,bf⟩,_,_,w⟩ := decision enc v k seed
+  let f : ∃ r, BFS G t r d := ⟨r,bf⟩
+  obtain ⟨cp,le⟩ := project_bound t.R id net
+  obtain ⟨cs,m⟩ := Desc.sweep_cost (Desc.heights b d f) (Desc.arcs p.adj)
+  rw [Desc.length_arcs] at cs
+  refine ⟨f,Desc.zone_iff b f,cp,cs,m,?_⟩
+  have mul := Nat.mul_le_mul_left q m
+  have pos := Nat.mul_le_mul_left q (show 1 ≤ q by have := seed.isLt; omega)
+  rw [Nat.mul_one] at pos
+  rw [Nat.mul_sub,Nat.mul_one] at mul
+  rw [Nat.mul_add q q 1,Nat.mul_one]
+  unfold d o p at cs mul
+  omega
+
 end CliqueCoverage.Release
 #print axioms CliqueCoverage.Release.executable
 #print axioms CliqueCoverage.Release.oneCall
+#print axioms CliqueCoverage.Release.scanBudget

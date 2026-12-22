@@ -29,6 +29,18 @@ theorem connected {n : Nat} {g : Graph (Fin n)} {s : Fin n}
     | step _ e ih => exact step _ _ trivial ih trivial e
   exact forward (all y)
 
+theorem reachable {n : Nat} {g : Graph (Fin n)} (net : Network g) {s x : Fin n}
+    (eq : (view net []).color s = (view net []).color x) : Walk g.edge s x := by
+  have path := (((view net []).path s x (by simp [view]) (by simp [view])).mp eq).2
+  clear eq
+  induction path with
+  | start => exact .start
+  | @step u w _ edge ih =>
+    rcases edge.2.2 with e|uw|wu
+    · exact .step ih e
+    · exact (show u = w from uw) ▸ ih
+    · exact (show u = w from Eq.symm wu) ▸ ih
+
 def pairs : List Nat → Except String (List (Nat × Nat))
   | [] => .ok []
   | x::y::rest => (pairs rest).map ((x,y) :: ·)
@@ -42,8 +54,11 @@ def run (ns : List Nat) : Except String String := do
   if pos : 0 < n then
     let g := graph n es
     let s : Fin n := ⟨0,pos⟩
-    if h : ∀ x, x ∈ flood g.edge s n then
-      let conn := connected (g := g) (s := s) (fun x => flood_sound (h x))
+    letI : DecidableRel g.edge := (cacheRel g.edge).read
+    let net := network g
+    let v := view net []
+    if h : ∀ x, v.color s = v.color x then
+      let conn := connected (g := g) (s := s) (fun x => reachable net (s := s) (x := x) (h x))
       let (cuts,bags) := solve g (levelLaw n) k conn s
       return toString (cuts.map (List.map Fin.val)) ++ "\n" ++ toString (bags.map (List.map Fin.val))
     else throw "expected one connected component"

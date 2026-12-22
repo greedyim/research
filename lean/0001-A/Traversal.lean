@@ -22,18 +22,18 @@ theorem spawn_covers (law : LevelLaw N) (k : Nat) (j : Job G) (i : Nat) (a : Fin
   obtain ⟨x,⟨hx,dx⟩,least⟩ := minimum (fun z => Z z ∧ d z = i)
     Fin.val ⟨_,fl,eq⟩
   have rx : j.state.R x := (component_sub x hx).1
-  have test : leaderTest G j d x = true := by
+  let f : ∃ r, BFS G j.state r d := ⟨r,bfs⟩
+  letI := j.active
+  let tab := Desc.build (pack j).view d f
+  have test : leaderTest G j d tab x = true := by
     unfold leaderTest
-    letI := j.active
-    letI := j.block
-    letI := zoneDec G j.state d (d x) x
+    letI := tab.lookup (d x) x
     apply decide_eq_true
     rw [dx]
     refine ⟨pos,?_⟩
     intro y hy dy
     exact least y ⟨⟨hx.1,hx.2.append hy.2⟩,dy⟩
-  let f : ∃ r, BFS G j.state r d := ⟨r,bfs⟩
-  refine ⟨childJob j k d f x rx,?_,?_⟩
+  refine ⟨childJob j k d f tab x rx,?_,?_⟩
   · unfold spawn
     apply List.mem_filterMap.mpr
     refine ⟨x,G.covers x,?_⟩

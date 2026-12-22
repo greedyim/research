@@ -1,7 +1,8 @@
 import Chooser
+import Routing
 
-/- Reference constructor. Its use of finite scans is independent of the
-   adjacency-list BFS bound. Runtime inputs are decidable predicates. -/
+/- Number the active blocks and project one shared directed edge list.
+   Internal records keep multiplicity. External endpoints form set labels. -/
 namespace CliqueCoverage.Engine
 set_option autoImplicit false
 variable {N : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
@@ -99,50 +100,36 @@ theorem num_same (v : Valid G t) (s : Fin N) (rs : t.R s) (x y : Fin N) (rx : t.
     exact v.trans rx r' ry p (v.sym ry r' p')
 
 
-variable [DecidableRel G.edge] [DecidablePred t.bad]
 
-def incident (G : Graph (Fin N)) (t : State (Fin N)) [DecidableRel G.edge] [DecidablePred t.R]
-    {q : Nat} (id : Fin N → Fin q) (i j : Fin q) :=
-  (List.finRange N).any fun x => decide (t.R x ∧ id x = i) &&
-    (List.finRange N).any fun y => decide (t.R y ∧ id y = j ∧ G.edge x y)
-
-def adjacency (G : Graph (Fin N)) (t : State (Fin N)) [DecidableRel G.edge] [DecidablePred t.R]
-    {q : Nat} (id : Fin N → Fin q) : Adj q :=
-  Vector.ofFn fun i => (List.finRange q).filter fun j => decide (i ≠ j) && incident G t id i j
-
-omit [DecidableRel t.same] [DecidablePred t.bad] in
-theorem adj_mem {q : Nat} (id : Fin N → Fin q) (i j : Fin q) :
-    j ∈ (adjacency G t id)[i.val] ↔
-    i ≠ j ∧ ∃ x y, t.R x ∧ t.R y ∧ id x = i ∧ id y = j ∧ G.edge x y := by
-  simp [adjacency,incident,List.any_eq_true]
-  grind
-
-def layout (v : Valid G t) (s : Fin N) (rs : t.R s) :
-    Layout G t (adjacency G t (number v s rs)) where
-  id := number v s rs
+def layout (v : Valid G t) (s : Fin N) (rs : t.R s)
+    (net : Network G) (id : Fin N → Fin (leaders t).length)
+    (ids : ∀ x, id x = number v s rs x) :
+    Layout G t (project t.R id net).adj where
+  id := id
   rep := (leaders t).get
   inside i := ((mem_leaders _).mp (List.get_mem (leaders t) i)).1
-  sectionID := back v s rs
-  same := num_same v s rs
-  visible x y rx ry e ne := (adj_mem _ _ _).mpr ⟨ne,x,y,rx,ry,rfl,rfl,e⟩
-  sound _ _ m := ((adj_mem _ _ _).mp m).2
-
-def rawLabel (G : Graph (Fin N)) (t : State (Fin N)) [DecidableRel G.edge]
-    [DecidablePred t.R] [DecidableRel t.same] (x : Fin N) :=
-  (List.finRange N).filter fun y => decide (¬ t.R y) &&
-    (List.finRange N).any fun z => decide (t.R z ∧ t.same x z ∧ G.edge z y)
-
-omit [DecidablePred t.bad] in
-theorem raw_mem (x y : Fin N) : y ∈ rawLabel G t x ↔ label G t x y := by
-  simp [rawLabel,List.any_eq_true,label]
+  sectionID i := (ids _).trans (back v s rs i)
+  same x y rx ry := by rw [ids,ids]; exact num_same v s rs x y rx ry
+  visible x y rx ry e ne := ((projected t.R id net).1 _ _).mpr ⟨ne,x,y,rx,ry,rfl,rfl,e⟩
+  sound i j m := (((projected t.R id net).1 i j).mp m).2
 
 variable {q : Nat} {a : Adj q}
 
-def makeLabels (b : Layout G t a)
-    : Labels N q :=
-  Vector.ofFn fun i => if t.bad (b.rep i) then none else some (rawLabel G t (b.rep i))
+def external (xs : List (Fin N)) :=
+  let marked := paint true xs (Vector.replicate N false)
+  (List.finRange N).filter fun x => marked[x.val]
 
-theorem make_exact (v : Valid G t) (b : Layout G t a) : Encodes b (makeLabels b) := by
+theorem mem_external (xs : List (Fin N)) (x : Fin N) : x ∈ external xs ↔ x ∈ xs := by
+  simp [external,painted]
+
+variable [DecidablePred t.bad]
+
+def makeLabels (b : Layout G t a) (ls : Vector (List (Fin N)) q) : Labels N q :=
+  Vector.ofFn fun i => if t.bad (b.rep i) then none else some (external ls[i.val])
+
+omit [DecidableRel t.same] in
+theorem make_exact (b : Layout G t a) (net : Network G) :
+    Encodes b (makeLabels b (project t.R b.id net).boundary) := by
   constructor
   · intro i; simp [makeLabels]
   · intro i
@@ -154,17 +141,18 @@ theorem make_exact (v : Valid G t) (b : Layout G t a) : Encodes b (makeLabels b)
     simp only [row,makeLabels,Vector.getElem_ofFn,Fin.eta] at good ⊢
     split
     · rename_i bad; simp [bad] at good
-    · rw [Option.getD_some,raw_mem]
-      have r := b.inside (b.id x)
-      have e := (b.same _ _ r rx).mpr (b.sectionID _)
+    · rw [Option.getD_some,mem_external,(projected t.R b.id net).2.1]
       constructor
-      · rintro ⟨out,z,rz,sz,edge⟩
-        exact ⟨out,z,rz,v.trans rx r rz (v.sym r rx e) sz,edge⟩
-      · rintro ⟨out,z,rz,sz,edge⟩
-        exact ⟨out,z,rz,v.trans r rx rz e sz,edge⟩
+      · rintro ⟨out,z,rz,eq,e⟩
+        exact ⟨out,z,rz,(b.same x z rx rz).mpr eq.symm,e⟩
+      · rintro ⟨out,z,rz,same,e⟩
+        exact ⟨out,z,rz,((b.same x z rx rz).mp same).symm,e⟩
 
-def assemble (v : Valid G t) (s : Fin N) (rs : t.R s) : Frame G t :=
-  let b := layout v s rs
-  ⟨_,_,b,makeLabels b,make_exact v b,b.id s⟩
+@[noinline] def assemble (v : Valid G t) (s : Fin N) (rs : t.R s) (net : Network G) : Frame G t :=
+  let table := Vector.ofFn (number v s rs)
+  let id := fun x : Fin N => table[x.val]
+  let p := project t.R id net
+  let b := layout v s rs net id (by intro x; simp [id,table])
+  ⟨_,p.adj,b,makeLabels b p.boundary,make_exact b net,b.id s⟩
 
 end CliqueCoverage.Engine

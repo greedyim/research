@@ -54,30 +54,87 @@ theorem restore_iff :
 
 variable [DecidableRel G.edge]
 
-theorem reach (S : PredV (Fin N)) [DecidablePred S] (x y) :
-    y ∈ remaining G S x ↔ side G S x y := by
-  letI : DecidableRel (InZone G (initial (Fin N)) (fun y => ¬ S y)) := fun _ _ => by
-    unfold InZone jump initial; infer_instance
-  unfold remaining side component
-  dsimp only
-  split
-  · rename_i h; simp [h]
-  · rename_i h
-    exact ⟨fun m => ⟨h,flood_sound m⟩,fun p => flood_complete p.2⟩
+omit [DecidableRel G.edge] in
+theorem keys_spec (v : View G) (A : Row N) (c : Fin N) :
+    c ∈ v.keys A ↔ ∃ x ∈ A, x ∉ v.cut ∧ v.color x = c := by
+  simp [View.keys,v.live_iff,and_assoc]
 
-theorem accepted (G : Graph (Fin N)) [DecidableRel G.edge] (k) (xs : Row N) :
-    accept G k xs = true ↔ Target G k (asSet xs) := by
-  unfold accept
-  simp only [decide_eq_true_eq,Vector.getElem_ofFn,Fin.eta,reach,cardinal_eq,
-    Target,Small,Clique,restore_iff,and_assoc]
+def TouchAll (G : Graph (Fin N)) (S : PredV (Fin N)) (x : Fin N) :=
+  ∀ z, S z → ∃ u, side G S x u ∧ G.edge u z
+
+theorem full_iff (v : View G) (nx : x ∉ v.cut) :
+    fullColor G v (v.color x) = true ↔ TouchAll G (asSet v.cut) x := by
+  simp only [fullColor,List.all_eq_true,List.any_eq_true,G.covers,true_and,
+    Bool.and_eq_true,v.live_iff,decide_eq_true_eq]
+  constructor
+  · intro h z hz
+    obtain ⟨y,⟨ny,eq⟩,e⟩ := h z hz
+    exact ⟨y,(v.path _ _ nx ny).mp eq.symm,e⟩
+  · intro h z hz
+    obtain ⟨y,p,e⟩ := h z hz
+    have ny : y ∉ v.cut := component_sub y p
+    exact ⟨y,⟨ny,((v.path _ _ nx ny).mpr p).symm⟩,e⟩
+
+omit [DecidableRel G.edge] in
+theorem pair_full :
+    PairMinimal G S x y ↔ ¬ S x ∧ ¬ S y ∧ ¬ side G S x y ∧ TouchAll G S x ∧ TouchAll G S y := by
+  constructor
+  · intro p
+    exact ⟨p.left,p.right,p.cut,fun z h => (((side_full p).boundary z).mpr h).2,
+      fun z h => (((side_full p.swap).boundary z).mpr h).2⟩
+  · rintro ⟨nx,ny,cut,fx,fy⟩
+    refine restore_iff.mpr ⟨nx,ny,cut,?_⟩
+    intro z hz
+    obtain ⟨u,p,e⟩ := fx z hz
+    obtain ⟨w,r,edge⟩ := fy z hz
+    let T := fun a => S a ∧ a ≠ z
+    have sub : Sub T S := fun _ h => h.1
+    have inZ : ¬ T z := fun h => h.2 rfl
+    have xz : side G T x z := component_extend (reconnect sub p) inZ e
+    have yz : side G T y z := component_extend (reconnect sub r) inZ edge
+    exact ⟨xz.1,xz.2.append yz.2.back⟩
+
+theorem full_member (v : View G) (c : Fin N) :
+    c ∈ (v.keys G.vertices).filter (fullColor G v) ↔
+      ∃ x, x ∉ v.cut ∧ v.color x = c ∧ TouchAll G (asSet v.cut) x := by
+  rw [List.mem_filter,keys_spec]
+  constructor
+  · rintro ⟨⟨x,_,nx,rfl⟩,f⟩
+    exact ⟨x,nx,rfl,(full_iff v nx).mp f⟩
+  · rintro ⟨x,nx,rfl,f⟩
+    exact ⟨⟨x,G.covers x,nx,rfl⟩,(full_iff v nx).mpr f⟩
+
+theorem two_iff (v : View G) :
+    hasTwo G v = true ↔ ∃ x y, PairMinimal G (asSet v.cut) x y := by
+  simp only [hasTwo,List.any_eq_true,full_member,decide_eq_true_eq]
+  constructor
+  · rintro ⟨c,⟨x,nx,rfl,fx⟩,d,⟨y,ny,rfl,fy⟩,ne⟩
+    exact ⟨x,y,pair_full.mpr ⟨nx,ny,fun p => ne ((v.path _ _ nx ny).mpr p),fx,fy⟩⟩
+  · rintro ⟨x,y,p⟩
+    obtain ⟨nx,ny,cut,fx,fy⟩ := pair_full.mp p
+    exact ⟨_,⟨x,nx,rfl,fx⟩,_,⟨y,ny,rfl,fy⟩,fun e => cut ((v.path _ _ nx ny).mp e)⟩
+
+theorem tested_eq (net : Network G) (k : Nat) (rows : List (Row N)) :
+    (((rows.filter (boundedClique G k)).map (view net)).filter (hasTwo G)).map View.cut =
+      rows.filter (fun xs => boundedClique G k xs && hasTwo G (view net xs)) := by
+  induction rows with
+  | nil => rfl
+  | cons x rows ih =>
+    cases h : boundedClique G k x <;> cases p : hasTwo G (view net x) <;>
+      simp only [List.filter_cons,h,p,Bool.true_and,Bool.false_and,Bool.false_eq_true,
+        ite_true,ite_false,List.map_cons,ih] <;> rfl
 
 theorem cuts_exact (conn : Connected G.edge (fun _ => True)) (s : Fin N) (k : Nat) :
-    let out := cuts G (levelLaw N) k conn s
+    let out := (tested G (levelLaw N) k conn s).map View.cut
     out.Nodup ∧ ∀ row, row ∈ out ↔ ∃ S, Target G k S ∧ cutList S G.vertices = row := by
+  simp only [tested,tested_eq]
   refine ⟨List.Pairwise.filter _ (uniq _).1,?_⟩
   intro r
-  unfold cuts
-  rw [List.mem_filter,(uniq _).2,List.mem_map,accepted]
+  rw [List.mem_filter,(uniq _).2,List.mem_map,Bool.and_eq_true,two_iff]
+  have small : boundedClique G k r = true ↔ Small G k (asSet r) := by
+    simp only [boundedClique,decide_eq_true_eq,cardinal_eq,Small,Clique]
+  rw [small]
+  change (_ ∧ Target G k (asSet r)) ↔ _
   constructor
   · rintro ⟨⟨xs,_,rfl⟩,ok⟩
     rw [norm,mem_cutList] at ok
@@ -88,50 +145,76 @@ theorem cuts_exact (conn : Connected G.edge (fun _ => True)) (s : Fin N) (k : Na
     have eq : asSet xs = S := funext fun z => propext (e z)
     exact ⟨⟨xs,m,by rw [norm,eq]⟩,by rw [mem_cutList]; exact ok⟩
 
-theorem piece_iff : xs ∈ pieces G (ys :: cs) ↔
-    ∃ x, ∃ r ∈ pieces G cs, xs = r.filter (fun y => decide
-      (y ∈ ys ∨ y ∈ @remaining _ G _ (asSet ys) (fun z =>
-        inferInstanceAs (Decidable (z ∈ ys))) x)) := by
-  rw [pieces]
-  simp only [(uniq _).2,List.mem_flatMap,G.covers,true_and,List.mem_map,eq_comm]
+omit [DecidableRel G.edge] in
+theorem split_sound {v : View G} (m : xs ∈ v.split ys) :
+    Sub (asSet xs) (asSet ys) ∧
+    ∀ x y, x ∈ xs → y ∈ xs → x ∉ v.cut → y ∉ v.cut → side G (asSet v.cut) x y := by
+  unfold View.split at m
+  dsimp only at m
+  split at m
+  · rename_i empty
+    have eq := List.isEmpty_iff.mp empty
+    obtain rfl := List.mem_singleton.mp m
+    refine ⟨subset_self,?_⟩
+    intro x _ hx _ nx _
+    have mem := (keys_spec v _ (v.color x)).mpr ⟨x,hx,nx,rfl⟩
+    simp [eq] at mem
+  · obtain ⟨c,_,rfl⟩ := List.mem_map.mp m
+    have inPart (z) : z ∈ v.part ys c ↔ z ∈ ys ∧ (z ∈ v.cut ∨ v.color z = c) := by
+      simp [View.part,v.mark]
+    refine ⟨fun z hz => ((inPart z).mp hz).1,?_⟩
+    intro x y hx hy nx ny
+    exact (v.path _ _ nx ny).mp ((((inPart x).mp hx).2.resolve_left nx).trans
+      (((inPart y).mp hy).2.resolve_left ny).symm)
+
+omit [DecidableRel G.edge] in
+theorem split_cover (v : View G) (sub : Sub A (asSet ys))
+    (one : ∀ x y, A x → A y → x ∉ v.cut → y ∉ v.cut → side G (asSet v.cut) x y) :
+    ∃ xs ∈ v.split ys, Sub A (asSet xs) := by
+  unfold View.split
+  dsimp only
+  split
+  · exact ⟨ys,List.mem_cons_self,sub⟩
+  · rename_i non
+    have ex : ∃ c ∈ v.keys ys, ∀ y, A y → y ∉ v.cut → v.color y = c := by
+      by_cases p : ∃ x, A x ∧ x ∉ v.cut
+      · obtain ⟨x,ax,nx⟩ := p
+        exact ⟨_,(keys_spec v _ _).mpr ⟨x,sub _ ax,nx,rfl⟩,
+          fun y ay ny => (v.path _ _ ny nx).mpr (one y x ay ax ny nx)⟩
+      · obtain ⟨c,m⟩ := List.exists_mem_of_ne_nil _ (fun e => non (List.isEmpty_iff.mpr e))
+        exact ⟨c,m,fun y ay ny => False.elim (p ⟨y,ay,ny⟩)⟩
+    obtain ⟨c,m,h⟩ := ex
+    refine ⟨_,List.mem_map.mpr ⟨c,m,rfl⟩,?_⟩
+    intro y ay
+    simp only [asSet,View.part,List.mem_filter,Bool.or_eq_true,v.mark,decide_eq_true_eq]
+    exact ⟨sub y ay,Classical.or_iff_not_imp_left.mpr (h y ay)⟩
 
 def Stable (G : Graph (Fin N)) (cs : List (Row N)) (A : PredV (Fin N)) :=
   ∀ xs ∈ cs, ∀ x y, A x → A y → x ∉ xs → y ∉ xs → side G (asSet xs) x y
 
-local instance rowDec (xs : Row N) : DecidablePred (asSet xs) := fun y => inferInstanceAs (Decidable (y ∈ xs))
-
-theorem piece_sound (h : xs ∈ pieces G cs) : Stable G cs (asSet xs) := by
-  induction cs generalizing xs with
+variable {vs : List (View G)}
+omit [DecidableRel G.edge] in
+theorem piece_sound (h : xs ∈ pieces G vs) : Stable G (vs.map View.cut) (asSet xs) := by
+  induction vs generalizing xs with
   | nil => intro y m; cases m
-  | cons ys cs ih =>
-    obtain ⟨z,r,m,rfl⟩ := piece_iff.mp h
-    intro cut mc x y hx hy nx ny
-    obtain ⟨xr,hit⟩ := List.mem_filter.mp hx
-    obtain ⟨yr,hit'⟩ := List.mem_filter.mp hy
-    rcases List.mem_cons.mp mc with rfl|tail
-    · have zx := (reach (G := G) (asSet cut) z x).mp ((of_decide_eq_true hit).resolve_left nx)
-      have zy := (reach (G := G) (asSet cut) z y).mp ((of_decide_eq_true hit').resolve_left ny)
-      exact ⟨nx,zx.2.back.append zy.2⟩
-    · exact ih m cut tail x y xr yr nx ny
+  | cons v vs ih =>
+    rw [pieces,(uniq _).2,List.mem_flatMap] at h
+    obtain ⟨r,m,p⟩ := h
+    obtain ⟨sub,safe⟩ := split_sound p
+    intro cut mc x y hx hy
+    rcases List.mem_cons.mp mc with eq | tail
+    · subst cut; exact safe x y hx hy
+    · exact ih m cut tail x y (sub _ hx) (sub _ hy)
 
-theorem piece_cover (s : Fin N) (h : Stable G cs A) :
-    ∃ xs ∈ pieces G cs, Sub A (asSet xs) := by
-  induction cs with
-  | nil => exact ⟨G.vertices,List.mem_cons_self,fun x _ => G.covers x⟩
-  | cons ys cs ih =>
+omit [DecidableRel G.edge] in
+theorem piece_cover (h : Stable G (vs.map View.cut) A) :
+    ∃ xs ∈ pieces G vs, Sub A (asSet xs) := by
+  induction vs with
+  | nil => exact ⟨G.vertices,List.mem_cons_self,fun _ _ => G.covers _⟩
+  | cons v vs ih =>
     obtain ⟨r,m,sub⟩ := ih (fun x mx => h x (List.mem_cons_of_mem _ mx))
-    have pivot : ∃ x, ∀ y, A y → y ∉ ys → side G (asSet ys) x y := by
-      by_cases e : ∃ x, A x ∧ x ∉ ys
-      · obtain ⟨x,ax,nx⟩ := e
-        exact ⟨x,fun y ay ny => h ys List.mem_cons_self x y ax ay nx ny⟩
-      · exact ⟨s,fun y ay ny => False.elim (e ⟨y,ay,ny⟩)⟩
-    obtain ⟨x,p⟩ := pivot
-    refine ⟨_,piece_iff.mpr ⟨x,r,m,rfl⟩,?_⟩
-    intro y ay
-    refine List.mem_filter.mpr ⟨sub y ay,decide_eq_true ?_⟩
-    by_cases hit : y ∈ ys
-    · exact .inl hit
-    · exact .inr ((reach (G := G) (asSet ys) x y).mpr (p y ay hit))
+    obtain ⟨xs,mx,s⟩ := split_cover v sub (h _ List.mem_cons_self)
+    exact ⟨xs,(uniq _).2 xs |>.mpr (List.mem_flatMap.mpr ⟨r,m,mx⟩),s⟩
 
 omit [DecidableRel G.edge] in
 theorem stable_iff (cspec : ∀ r, r ∈ cs ↔ ∃ S, Target G k S ∧ cutList S G.vertices = r) :
@@ -152,9 +235,10 @@ theorem stable_iff (cspec : ∀ r, r ∈ cs ↔ ∃ S, Target G k S ∧ cutList 
     rw [mem_cutList]
     exact h x y ax ay _ t.1
 
-theorem maximal_spec (s : Fin N)
-    (cspec : ∀ r, r ∈ cs ↔ ∃ S, Target G k S ∧ cutList S G.vertices = r) :
-    ∀ r, r ∈ dedup ((maximalRows (pieces G cs)).map (normalize G)) ↔
+omit [DecidableRel G.edge] in
+theorem maximal_spec
+    (cspec : ∀ r, r ∈ vs.map View.cut ↔ ∃ S, Target G k S ∧ cutList S G.vertices = r) :
+    ∀ r, r ∈ dedup ((maximalRows (pieces G vs)).map (normalize G)) ↔
       ∃ A, Atom G k A ∧ cutList A G.vertices = r := by
   intro r
   rw [(uniq _).2,List.mem_map]
@@ -163,10 +247,10 @@ theorem maximal_spec (s : Fin N)
     obtain ⟨m,test⟩ := List.mem_filter.mp h
     refine ⟨asSet xs,⟨(stable_iff cspec).mp (piece_sound m),?_⟩,(norm _ _).symm⟩
     intro B safe le
-    obtain ⟨ys,my,sub⟩ := piece_cover s ((stable_iff cspec).mpr safe)
+    obtain ⟨ys,my,sub⟩ := piece_cover ((stable_iff cspec).mpr safe)
     exact fun z bz => of_decide_eq_true test ys my (le.chain sub) z (sub z bz)
   · rintro ⟨A,⟨safe,maxA⟩,rfl⟩
-    obtain ⟨xs,m,sub⟩ := piece_cover s ((stable_iff cspec).mpr safe)
+    obtain ⟨xs,m,sub⟩ := piece_cover ((stable_iff cspec).mpr safe)
     have eq := sub.eq (maxA _ ((stable_iff cspec).mp (piece_sound m)) sub)
     refine ⟨xs,List.mem_filter.mpr ⟨m,decide_eq_true ?_⟩,by rw [norm,← eq]⟩
     intro ys my le
@@ -181,6 +265,6 @@ theorem output (conn : Connected G.edge (fun _ => True)) (s : Fin N) (k : Nat) :
   obtain ⟨nd,eq⟩ := cuts_exact conn s k
   refine ⟨nd,(uniq _).1,?_,?_⟩
   · simpa only [solve,Release.target_iff conn] using eq
-  · simpa only [solve,Release.atom_iff] using maximal_spec s eq
+  · simpa only [solve,Release.atom_iff] using maximal_spec eq
 
 end CliqueCoverage.Engine

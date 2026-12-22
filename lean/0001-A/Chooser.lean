@@ -18,6 +18,17 @@ def paint (bit : Bool) : List (Fin N) → Vector Bool N → Vector Bool N
   | [], buf => buf
   | x::xs, buf => paint bit xs (buf.set x.val bit)
 
+theorem painted (bit : Bool) (xs : List (Fin N)) (buf : Vector Bool N) (y : Fin N) :
+    (paint bit xs buf)[y.val] = if y ∈ xs then bit else buf[y.val] := by
+  induction xs generalizing buf with
+  | nil => simp [paint]
+  | cons x xs ih =>
+    rw [paint,ih,Vector.getElem_set]
+    by_cases h : y = x
+    · subst y; simp
+    · have ne : x.val ≠ y.val := fun g => h (Fin.ext g.symm)
+      simp [h,ne]
+
 def covered (buf : Vector Bool N) (xs : List (Fin N)) :=
   xs.all fun x => buf[x.val]
 

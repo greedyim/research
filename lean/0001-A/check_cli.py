@@ -3,6 +3,7 @@ from itertools import combinations
 from pathlib import Path
 from subprocess import run
 import json
+import random
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -55,6 +56,24 @@ def check(n, es, k):
     return 1
 
 
+def sampled():
+    """Exercise larger cuts, mixed densities, input permutations and repeated arcs."""
+    rng = random.Random(163)
+    count = 0
+    for n in range(6, 11):
+        for trial in range(12):
+            order = list(range(n))
+            rng.shuffle(order)
+            tree = {tuple(sorted((order[i], order[rng.randrange(i)]))) for i in range(1, n)}
+            extra = {e for e in combinations(range(n), 2) if rng.randrange(4) < trial % 4}
+            edges = sorted(tree | extra)
+            rng.shuffle(edges)
+            x, y = edges[0]
+            for k in (1, 2, 3, 5):
+                count += check(n, edges + [(y, x), (x, y)], k)
+    return count
+
+
 def main(limit):
     if not __debug__:
         raise RuntimeError("Enable Python assertions")
@@ -66,6 +85,8 @@ def main(limit):
     example = [(4,1), (4,2), (4,0), (4,5), (1,2), (1,3), (1,5), (2,3), (2,5), (3,0)]
     for k in range(4):
         count += check(6, example, k)
+    if "--sample" in sys.argv:
+        count += sampled()
     for bad in ["0 0 1", "2 0 1", "2 1 1 0 0", "2 1 1 0 2", "2 1 1 0"]:
         assert run([PROGRAM], input=bad, text=True, capture_output=True, timeout=5).returncode == 1
     print(f"{count} connected cases matched and five invalid inputs were rejected")

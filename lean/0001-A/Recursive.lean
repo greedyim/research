@@ -1,11 +1,13 @@
 import Packing
 import Reach
 import Charges
+import ZoneIndex
 namespace CliqueCoverage.Engine
 set_option autoImplicit false
 variable {N : Nat} {G : Graph (Fin N)} {t : State (Fin N)}
 
 structure Job (G : Graph (Fin N)) where
+  net : Network G
   state : State (Fin N)
   valid : Valid G state
   seed : Fin N
@@ -15,7 +17,8 @@ structure Job (G : Graph (Fin N)) where
   real : DecidablePred state.real
   bad : DecidablePred state.bad
 
-def start (conn : Connected G.edge (fun _ => True)) (s : Fin N) : Job G where
+def start [DecidableRel G.edge] (conn : Connected G.edge (fun _ => True)) (s : Fin N) : Job G where
+  net := network G
   state := initial _
   valid := valid_start conn
   seed := s
@@ -31,18 +34,7 @@ def pack (j : Job G) : Frame G j.state :=
   letI := j.active
   letI := j.block
   letI := j.bad
-  assemble j.valid j.seed j.inside
-
-@[instance_reducible] def zoneDec (G : Graph (Fin N)) [DecidableRel G.edge] (t : State (Fin N))
-    [DecidablePred t.R] [DecidableRel t.same] (d : Fin N → Nat) (i : Nat) (x : Fin N) :
-    DecidablePred (zone G t d i x) :=
-  fun y => by
-    unfold zone component
-    letI : DecidablePred (high t d i) := fun _ => by unfold high; infer_instance
-    letI : DecidableRel (InZone G t (high t d i)) := fun _ _ => by
-      unfold InZone jump; infer_instance
-    letI := walkDec (InZone G t (high t d i)) x y
-    infer_instance
+  assemble j.valid j.seed j.inside j.net
 
 def cardinal (G : Graph (Fin N)) (P : PredV (Fin N)) [DecidablePred P] :=
   G.vertices.countP fun x => decide (P x)
@@ -56,7 +48,7 @@ theorem cardinal_eq (P : PredV (Fin N)) [DecidablePred P] (g : Graph (Fin N)) :
       Classical.propDecidable (P x)) => congrArg (@decide (P x)) e
 
 def childJob (j : Job G) (k : Nat) (d : Fin N → Nat) (f : ∃ r, BFS G j.state r d)
-    (x : Fin N) (rx : j.state.R x) : Job G := by
+    (tab : Desc.Zones G j.state d) (x : Fin N) (rx : j.state.R x) : Job G := by
   let t := j.state
   let i := d x
   let c := skeleton G t d i x
@@ -64,15 +56,15 @@ def childJob (j : Job G) (k : Nat) (d : Fin N → Nat) (f : ∃ r, BFS G j.state
   letI : DecidableRel t.same := j.block
   letI : DecidablePred t.real := j.real
   letI : DecidablePred t.bad := j.bad
-  letI : DecidablePred c.R := (@cache N c.R (zoneDec G t d i x)).read
+  letI : DecidablePred c.R := (@cache N c.R (tab.lookup i x)).read
   letI : DecidableRel c.same := by
-    letI : DecidableRel (zone G t d (i+1)) := zoneDec G t d (i+1)
+    letI : DecidableRel (zone G t d (i+1)) := tab.lookup (i+1)
     exact (@cacheRel N (merged G t d i) (fun _ _ => by unfold merged; infer_instance)).read
   letI : DecidablePred c.real := fun z => inferInstanceAs (Decidable (t.real z ∧ d z = i))
   have val : Valid G (child G k t d i x) := by
     obtain ⟨r,b⟩ := f
     exact valid_child j.valid b
-  refine ⟨child G k t d i x,val,x,⟨⟨rx,Nat.le_refl _⟩,.start⟩,
+  refine ⟨j.net,child G k t d i x,val,x,⟨⟨rx,Nat.le_refl _⟩,.start⟩,
     (inferInstance : DecidablePred c.R),(inferInstance : DecidableRel c.same),
     (inferInstance : DecidablePred c.real),?_⟩
   letI : DecidablePred (child G k t d i x).bad := fun z => by
@@ -89,19 +81,21 @@ def LevelLaw (N : Nat) := ∀ {G : Graph (Fin N)} {t : State (Fin N)}
     (f : Frame G t), Valid G t → ∀ k, ∃ r, Pick G k t r ∧ BFS G t r (f.levels k).get
 
 def leaderTest (G : Graph (Fin N)) [DecidableRel G.edge] (j : Job G) (d : Fin N → Nat)
-    (x : Fin N) : Bool :=
+    (tab : Desc.Zones G j.state d) (x : Fin N) : Bool :=
   letI := j.active
   letI := j.block
-  letI := zoneDec G j.state d (d x) x
+  letI := tab.lookup (d x) x
   decide (0 < d x ∧ ∀ y, zone G j.state d (d x) x y → d y = d x → x.val ≤ y.val)
 
 def spawn (law : LevelLaw N) (k : Nat) (j : Job G) : List (Job G) :=
-  let d := ((pack j).levels k).get
+  let frame := pack j
+  let d := (frame.levels k).get
   let f : ∃ r, BFS G j.state r d := (law (pack j) j.valid k).imp fun _ p => p.2
   letI := j.active
+  let tab := Desc.build frame.view d f
   G.vertices.filterMap fun x =>
     if rx : j.state.R x then
-      if leaderTest G j d x then some (childJob j k d f x rx) else none
+      if leaderTest G j d tab x then some (childJob j k d f tab x rx) else none
     else none
 
 def jobs (law : LevelLaw N) (k : Nat) (conn : Connected G.edge (fun _ => True))

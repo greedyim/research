@@ -5,17 +5,6 @@ set_option autoImplicit false
 variable {N q k : Nat} {G : Graph (Fin N)} {t : State (Fin N)} {a : Adj q}
   {b : Layout G t a} {l : Labels N q}
 
-theorem painted (bit : Bool) (xs : List (Fin N)) (buf : Vector Bool N) (y : Fin N) :
-    (paint bit xs buf)[y.val] = if y ∈ xs then bit else buf[y.val] := by
-  induction xs generalizing buf with
-  | nil => simp [paint]
-  | cons x xs ih =>
-    rw [paint,ih,Vector.getElem_set]
-    by_cases h : y = x
-    · subst y; simp
-    · have ne : x.val ≠ y.val := fun g => h (Fin.ext g.symm)
-      simp [h,ne]
-
 theorem restored (xs : List (Fin N)) :
     paint false xs (paint true xs (Vector.replicate N false)) = Vector.replicate N false := by
   apply Vector.ext

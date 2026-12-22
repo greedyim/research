@@ -51,4 +51,13 @@ def chosenCall := decideCall 2 testAdj testLabels 0 (Vector.replicate 2 false)
 #guard chosenCall.scratch == #v[false,false]
 #guard (decideCall 1 testAdj testLabels 0 (Vector.replicate 2 false)).visits == 9
 #guard (decideCall 2 testAdj (testLabels.set 2 none) 0 (Vector.replicate 2 false)).root == 2
+
+-- The doubled edge is tested in both directions, but merges only once.
+def index := Desc.sweep (fun x : Fin 3 => x) (Desc.arcs testAdj)
+#guard index.last.checks == 6
+#guard index.last.merges == 2
+#guard index.atHeight[2] == #v[0,1,2]
+#guard index.atHeight[1][0] != index.atHeight[1][1]
+#guard index.atHeight[1][1] == index.atHeight[1][2]
+#guard index.atHeight[0][0] == index.atHeight[0][2]
 end Example

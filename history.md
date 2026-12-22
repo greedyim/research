@@ -1,5 +1,9 @@
 # History
 
+## 23 December 2026 · Descending sweep for 0001-A
+
+The [Lean solver](lean/0001-A/SWEEP.md) now shares threshold partitions across child queries and reuses deletion components for both outputs. The fourth checked target proves snapshot correctness and a per-call bound on selected operations. The paper and its word RAM claim are unchanged.
+
 ## 22 December 2026 · Executable Lean solver for 0001-A
 
 The [reference program](lean/0001-A/README.md) now computes both outputs from a connected input. The new theorems prove exact output membership, absence of duplicates, and precise BFS visitation counts. The reference implementation uses finite scans and a different postprocessing algorithm. The asymptotic claim in v0.3 still concerns the fast algorithm in the paper.

@@ -125,3 +125,24 @@ name = "Verified"
 [[lean_exe]]
 name = "clique"
 root = "Main"
+
+[[lean_lib]]
+name = "Descending"
+
+[[lean_lib]]
+name = "PartitionProof"
+
+[[lean_lib]]
+name = "SweepProof"
+
+[[lean_lib]]
+name = "ZoneIndex"
+
+[[lean_lib]]
+name = "Routing"
+
+[[lean_lib]]
+name = "RouteBound"
+
+[[lean_lib]]
+name = "SideIndex"
